@@ -492,8 +492,10 @@ const acts=[
   ['conversation','The conversation loop',5]
  ]],
  ['Meet agents',[
-  ['chatting','When chatting · Claude and ChatGPT'],
-  ['coding','When coding · Claude Code and Codex']
+  ['chatting','You can chat with an agent.'],
+  ['coding','A coding agent can build an app.'],
+  ['project','Tell Claude Code what you want.',0],
+  ['project','“Add stars above Pip’s nest.”',1]
  ]],
  ['Good night',[
   ['goodnight','Good night, Pip!',0],['end','And it was good.']
@@ -600,14 +602,33 @@ function familyPage(id,family,j){
  }
  return s
 }
-function products(coding){
+function products(coding,caption){
  const pair=coding?['Claude Code','Codex']:['Claude','ChatGPT'];
- return text(C,Y+(tall?142:111),'Where you’ll meet agents',tall?50:68)+
-  italic(C,Y+(tall?235:196),coding?'When coding':'When chatting',tall?58:55)+
+ return (tall?text(C,Y+91,'Agentic systems come',53)+text(C,Y+152,'in different forms.',53):
+  text(C,Y+111,'Agentic systems come in different forms.',58))+
+  italic(C,Y+(tall?237:196),caption,tall?42:55)+
   appear(pair.map((name,i)=>{
    const x=tall?C:421+i*598,y=Y+(tall?409+383*i:385);
    return at(x,y,seal(name),tall?1:1.13)+text(x,y+(tall?195:230),name,tall?68:73,brands[name][1])
   }).join(''))
+}
+// Hold the scene still so the audience can spot the change they asked for.
+function project(caption,stars){
+ const sky=rect(-298,-144,596,330,url('night'))+
+  path('M-298 92Q-130 8 25 99Q164 21 298 72V186H-298Z','#235363')+
+  at(0,147,perch(),.95)+at(5,62,bird(false,'sleep'),.82)+at(0,101,nest(),.91);
+ const lights=[[-234,-45,.82],[-138,-94,1.1],[-68,-39,.54],[29,-95,.65],[120,-54,1.21],[232,-97,.64],[209,16,.72]];
+ const screen=rect(-309,-190,618,386,ink,29)+rect(-298,-179,596,365,'#ffe3ae',19)+
+  [rust,'#d49732',sea].map((c,i)=>dot(-271+25*i,-161,7,c)).join('')+
+  '<clipPath id="scene">'+rect(-298,-144,596,330,'white',15)+'</clipPath>'+
+  g(sky+(stars?appear(lights.map(([x,y,z])=>fleck(x,y,z,paper)).join('')):''),'clip-path="url(#scene)"');
+ const x=tall?C:421,y=Y+(tall?381:385);
+ return (tall?text(C,Y+91,'You don’t have to be',56)+text(C,Y+156,'a coder.',56):
+  text(C,Y+111,'You don’t have to be a coder.',70))+
+  appear(italic(C,Y+(tall?234:196),caption,tall?42:55))+
+  at(x,y,seal('Claude Code'),tall?.86:1.13)+
+  text(x,y+(tall?170:230),'Claude Code',tall?61:73,clay)+
+  at(tall?C:1019,Y+(tall?795:441),screen)
 }
 function arrow(x,y,len,color,d=1){
  return at(x,y,line('M0 0H'+len+'m-20-16l20 16-20 16',color,6),1,0,d)
@@ -892,7 +913,8 @@ function page([id,words,i,j]){
  if(['again','whisper','known'].includes(id))return reminder(id,words,i);
  if(id==='loop')return loop(i);
  if(id==='conversation')return conversation(words,i);
- if(id==='chatting'||id==='coding')return products(id==='coding');
+ if(id==='chatting'||id==='coding')return products(id==='coding',words);
+ if(id==='project')return project(words,i);
  if(id==='end')return ending();
  return dialogue(id,words,i)
 }
@@ -923,6 +945,7 @@ function render(resizing=false){
  if(id==='write')spoken=title+' '+spoken;
  if(id==='whisper')spoken='She whispers, “'+title+'”';
  if(id==='loop')spoken=describeLoop(animal);
+ if(id==='project')spoken+=' '+(animal?'Stars appear over the nest.':'Pip sleeps under a dark sky.');
  if(id==='conversation')spoken=title+' '+[
   'Pip tells the LLM, “My name is Pip.”',
   'The LLM replies, “Hello, Pip!”',
