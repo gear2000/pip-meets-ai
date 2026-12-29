@@ -59,6 +59,10 @@ h2{font:32px Book,serif;margin:5px 0 20px}
 }
 @media(prefers-reduced-motion:no-preference){
  .trace{stroke-dasharray:1;animation:trace .95s ease-in-out both}
+ .message{animation:travel .95s ease-in-out both}
+ .next-arrow .trace,.next-arrow .message{animation-delay:.95s}
+ .next-arrow .tip{animation-delay:1.71s}
+ @keyframes travel{from{offset-distance:0;opacity:0}15%,85%{opacity:1}to{offset-distance:100%;opacity:0}}
  .tip{animation:appear .28s .76s ease-out both}
  @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
  .appear{animation:appear .55s ease-out both}
@@ -425,7 +429,7 @@ const acts=[
   ['before','Before agentic systems, there was the LLM.'],
   ['means','In our story, the man is the LLM.'],
   ['spell','Large Language Model (LLM)'],
-  ['learn','A model learns patterns in words. It uses those patterns to write a reply.']
+  ['learn','A model learns from examples. We call that training.']
  ]],
  ['Three sons',[
   ['sons','The man had three sons.'],
@@ -479,7 +483,13 @@ const acts=[
   ['loop','She records his greeting to Butch.',3],
   ['loop','She reminds him that Pip is next.',4],
   ['loop','LLM + Memory (in a loop)',5],
-  ['loop','LLM + Memory (in a loop) = Agentic system',6]
+  ['loop','LLM + Memory (in a loop) = Agentic system',6],
+  ['conversation','A message goes in.',0],
+  ['conversation','An answer comes out.',1],
+  ['conversation','Memory keeps both.',2],
+  ['conversation','Pip asks a new question.',3],
+  ['conversation','Memory adds Pip’s earlier words.',4],
+  ['conversation','The conversation loop',5]
  ]],
  ['Meet agents',[
   ['chatting','When chatting · Claude and ChatGPT'],
@@ -513,7 +523,7 @@ function opening(id){
  if(start)copy=text(0,0,'In the beginning',77)+text(0,96,'was <tspan class="slant" fill="'+blue+'">a man.</tspan>',92);
  else if(before)copy=text(0,-22,'Before agentic systems,',58)+text(0,65,'there was the <tspan class="slant" fill="'+blue+'">LLM.</tspan>',68);
  else if(spell)copy=text(0,-34,'Large Language',73)+text(0,59,'Model <tspan class="slant" fill="'+blue+'">(LLM)</tspan>',79);
- else if(learn)copy=text(0,-40,'A model learns patterns',53)+text(0,21,'in words.',53)+italic(0,96,'It uses them to write a reply.',43);
+ else if(learn)copy=text(0,-40,'A model learns',60)+text(0,27,'from examples.',60)+italic(0,104,'We call that training.',49,blue);
  else copy=cap(0,-39,'In our story',tall?32:28)+text(0,55,'The man <tspan fill="'+blue+'">= LLM</tspan>',74);
  const z=tall?Math.min(1.92,(H-353)/425):1.46;
  return at(tall?C:1050,H-(tall?z*255:392),portrait(start||before?'awe':learn?'talk':'listen'),z,0,-1)+
@@ -809,6 +819,53 @@ function loop(step){
  if(!recording)s+=appear(italic(C,y+(tall?280:115),'“'+bedtime[i+1]+' is next.”',tall?54:48,red));
  return s+appear(text(C,Y+(tall?935:659),recording?'She records what he said.':'She reminds him who’s next.',tall?47:53,red))
 }
+// The same exchange, now drawn as a message, a model and a saved conversation.
+function conversation(title,step){
+ const follow=step>=3,reply=step===1||step===2||step===5;
+ const left=tall?C:248,right=W-left,top=tall?221:260,mid=tall?425:top,end=tall?629:top;
+ const memory=tall?894:550;
+ const bubble=(x,y,name,words,c)=>{
+  const w=tall?454:400,h=tall?134:154;
+  return at(x,y,rect(-w/2,7-h/2,w,h,'#8139231a',32)+
+   g(rect(-w/2,-h/2,w,h,'#fffdf3',32),'stroke="'+c+'" stroke-width="4"')+
+   cap(0,-19,name,27,c)+text(0,37,words,tall?45:43,c))
+ };
+ const chip=repeat(4,i=>line('M'+(-75+50*i)+' -104v208',blue,11))+
+  rect(-133,-85,266,178,'#0b3350',30)+rect(-133,-89,266,174,url('robe'),30)+
+  g(rect(-121,-77,242,150,'none',22),'stroke="#b7e8ff" stroke-width="2"')+
+  fleck(-96,-50,.48)+fleck(96,46,.48)+text(0,24,'LLM',75,paper);
+ function send(d,x,y,angle,c,active){
+  const tip=at(x,y,path('M0 0L-28 -15L-22 0L-28 15Z',c),1,angle);
+  const track='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="7" stroke-linecap="round" pathLength="1"'+(active?' class="trace"':'')+'/>';
+  if(!active)return track+tip;
+  const pulse='<circle class="message" opacity="0" r="11" fill="'+gold+'" stroke="'+c+'" stroke-width="4" style="offset-path:path(\''+d+'\')" />';
+  const second=(step===4&&c===sea)||(step===5&&c===red);
+  return g(track+g(tip,'class="tip"')+pulse,second?'class="next-arrow"':'')
+ }
+ const incoming=bubble(left,top,'Input',follow?'What’s my name?':'My name is Pip.',sea);
+ let s=text(C,tall?87:104,title,tall?46:62)+at(C,mid,chip,tall?.79:1)+
+  (step===3?appear(incoming):incoming);
+ if(step!==3)s+=tall?send('M380 302V332',380,332,90,sea,step===0||step===4):
+  send('M464 260H573',573,260,0,sea,step===0||step===4);
+ if(reply){
+  const outgoing=bubble(right,end,'Output',follow?'You’re Pip!':'Hello, Pip!',blue);
+  s+=step===2?outgoing:appear(outgoing);
+  s+=tall?send('M380 518V548',380,548,90,blue,step!==2):
+   send('M867 260H976',976,260,0,blue,step!==2)
+ }
+ if(step>=2){
+  const log=rect(-268,-106,536,218,'#701b31',23)+rect(-268,-111,536,218,url('dress'),23)+
+   rect(-259,-103,518,201,'#fffdf3',17)+cap(0,-60,'Memory',28,red)+
+   rect(-227,-41,354,59,step>=4?'#ffe09a':'#d8eee8',21)+text(-50,2,'My name is Pip.',39,sea)+
+   rect(-44,26,271,59,'#e0ebff',21)+text(92,69,'Hello, Pip!',39,blue);
+  s+=at(C,memory,step===2?appear(log):log);
+  if(reply)s+=tall?send('M624 629H650Q705 629 705 684V839Q705 894 661 894',661,894,180,red,true):
+   send('M1192 355V443Q1192 550 1085 550H1002',1002,550,180,red,true);
+  if(step>=4)s+=tall?send('M99 894Q55 894 55 839V276Q55 221 110 221H137',137,221,0,red,step===4):
+   send('M438 550H355Q248 550 248 443V355',248,355,-90,red,step===4)
+ }
+ return at(0,Y,s)
+}
 // Pip’s bed in the closing illustration.
 function nest(){
  const rand=random(501);
@@ -834,6 +891,7 @@ function page([id,words,i,j]){
  if(id==='repeat'||id==='write')return record(id,i);
  if(['again','whisper','known'].includes(id))return reminder(id,words,i);
  if(id==='loop')return loop(i);
+ if(id==='conversation')return conversation(words,i);
  if(id==='chatting'||id==='coding')return products(id==='coding');
  if(id==='end')return ending();
  return dialogue(id,words,i)
@@ -865,6 +923,14 @@ function render(resizing=false){
  if(id==='write')spoken=title+' '+spoken;
  if(id==='whisper')spoken='She whispers, “'+title+'”';
  if(id==='loop')spoken=describeLoop(animal);
+ if(id==='conversation')spoken=title+' '+[
+  'Pip tells the LLM, “My name is Pip.”',
+  'The LLM replies, “Hello, Pip!”',
+  'Memory saves the message and the reply.',
+  'Pip asks, “What’s my name?”',
+  'Memory adds “My name is Pip” to the new question.',
+  'The LLM replies, “You’re Pip!” The conversation goes back into memory.'
+ ][animal];
  art.setAttribute('aria-label',spoken);
  $('#counter').textContent=(index+1)+' / '+scenes.length;
  $('#prev').disabled=index===0;$('#next').disabled=index===last;
