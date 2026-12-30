@@ -6,7 +6,7 @@ Follow Pip through three illustrated stories about how AI works. You don’t nee
 
 ## How to watch
 
-[Download all three stories](https://github.com/gear2000/pip-meets-ai/archive/refs/heads/main.zip), unzip the folder and open the first HTML file in your browser. The stories work offline.
+[Download all three stories](https://github.com/gear2000/pip-meets-ai/archive/refs/heads/main.zip), unzip the folder and open `01-pip-and-the-power-of-memory.html` in your browser. Follow with the files numbered 02 and 03. The stories work offline.
 
 Tap the picture or press the right arrow to advance. Use the left arrow to go back. You can also choose **Chapters** to skip ahead or **Autoplay** to let the story play.
 
@@ -24,3 +24,11 @@ Tap the picture or press the right arrow to advance. Use the left arrow to go ba
 ## Try it together
 
 After the last story, ask a friend, “What would you put back in the short note to help Pip get to the store?”
+
+## For presenters
+
+The three numbered files above are the latest lessons. The [review and teaching notes](pip-review.md) explain what changed after the review.
+
+To compare the earlier editions, open `compare-pip.html` from the download. Pick a lesson and a scene, then select High, Extra High or Max to see how each version tells the story.
+
+[Download all editions](https://raw.githubusercontent.com/gear2000/pip-meets-ai/main/pip-meets-ai-editions.zip) for the three presenter lessons and all nine decks from the review.

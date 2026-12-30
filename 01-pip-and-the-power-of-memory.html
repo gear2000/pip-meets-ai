@@ -25,7 +25,7 @@ button svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-linec
 #overview{margin-left:auto}
 main{position:relative;isolation:isolate;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none}
 #art{width:100%;height:100%;display:block;font:normal 1em Book,Georgia,serif}
-#art .cap{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.13em}
+#art .cap{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.105em}
 #art .slant{font-style:italic}
 #art .whisper path{stroke-dasharray:11 8}
 main:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3' stitchTiles='stitch' type='fractalNoise'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath filter='url(%23a)' opacity='.24' d='M0 0h220v220H0z'/%3E%3C/svg%3E") 0 0/220px;mix-blend-mode:soft-light}
@@ -61,22 +61,27 @@ h2{font:32px Book,serif;margin:5px 0 20px}
 @media(prefers-reduced-motion:reduce){.moving{display:none}}
 @media(prefers-reduced-motion:no-preference){
  .trace{stroke-dasharray:1;animation:trace .95s ease-in-out both}
- /* Half a turn per manual page. Dwell at each label and at both ends. */
  .still{display:none}
- .traveller{animation:turn 7.2s ease-in-out .5 both}
- .live .traveller{animation-iteration-count:infinite}
- .live .phase{animation:phase 7.2s step-end infinite}
- .live .incoming{animation-delay:-3.6s}
- .depart{animation:phase .64s step-end both}
- .release{animation:appear .32s .32s ease-out both}
- @keyframes phase{0%{opacity:1}50%,100%{opacity:0}}
- @keyframes turn{
-  0%,5%{transform:rotate(0deg)}
-  19%,31%{transform:rotate(90deg)}
-  45%,55%{transform:rotate(180deg)}
-  69%,81%{transform:rotate(270deg)}
-  95%,100%{transform:rotate(360deg)}
+ .traveller{animation:orbit 2.85s cubic-bezier(.42,0,.32,1) both}
+ .lap{animation:roundtrip 7.2s ease-in-out 2 both}
+ .change{animation:change 7.2s step-end 2 both}
+ .beat{animation:change 7.2s step-end 2 both}
+ .sendBeat{animation-name:replyBeat}
+ @keyframes replyBeat{0%,100%{opacity:0}50%{opacity:1}}
+ .landing{animation:appear .36s 2.15s ease-out both}
+ @keyframes orbit{
+  0%,10%{transform:rotate(0deg)}
+  39%,57%{transform:rotate(90deg)}
+  90%,100%{transform:rotate(180deg)}
  }
+ @keyframes roundtrip{
+  0%,6%{transform:rotate(0deg)}
+  19%,31%{transform:rotate(90deg)}
+  44%,56%{transform:rotate(180deg)}
+  69%,81%{transform:rotate(270deg)}
+  94%,100%{transform:rotate(360deg)}
+ }
+ @keyframes change{0%,100%{opacity:1}50%{opacity:0}}
  .tip{animation:appear .28s .76s ease-out both}
  @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
  .appear{animation:appear .55s ease-out both}
@@ -85,6 +90,14 @@ h2{font:32px Book,serif;margin:5px 0 20px}
  @keyframes appear{from{opacity:0;transform:translateY(8px)}}
  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
  @keyframes pen{0%{transform:translate(var(--reach),0)}30%{transform:translate(calc(var(--reach)*.75),-6px)}50%{transform:translate(calc(var(--reach)*.50),3px)}75%{transform:translate(calc(var(--reach)*.25),-5px)}100%{transform:translate(0)}}
+}
+#art text{font-kerning:normal}
+@media(max-width:460px){#brand span{display:none}#act{flex:1}}
+@media(prefers-reduced-motion:no-preference){
+ .stamp{animation:stamp .46s cubic-bezier(.2,.9,.32,1.45) both;transform-box:fill-box;transform-origin:center}
+ @keyframes stamp{from{opacity:0;transform:scale(.45) rotate(-13deg)}}
+ .arrive{animation:appear .35s .94s ease-out both}
+ .draw{stroke-dasharray:1;animation:trace 1.25s ease-in-out both}
 }
 </style>
 </head>
@@ -301,7 +314,7 @@ function eyes(mood,woman=false){
    thinking&&!far?'M-25-27Q-7-22 18-27Q22-16 10-17Q-14-18-25-27':
    down?'M-24-17Q-17-30 18-20Q6-16-24-17':
    'M-25-20Q-11-41 15-29Q21-26 19-21Q-3-30-25-20';
-  const lift=up?-6:thinking&&far?-7:quiet?4:0;
+  const lift=up?-6:thinking&&far?-10:quiet?4:mood==='talk'?-5:0;
   return at(far?83:4,far?-6:0,
    (smile?line('M-21 11Q-16 15-11 15','#ac4226',2):white+iris)+line(lid,hair,woman?4.5:3.5)+
    (woman?at(far?18:-20,far?-4:0,line('M0 0l-6-5M4-2l-5-7',hair,2.8),1,0,-d):'')+
@@ -332,7 +345,7 @@ function face(mood,w,son){
  return path('M-99-44Q-79-118 21-111Q90-120 106-48Q115-19 109 12C123 80 81 119 25 121Q-49 114-70 44Q-104 46-99-44',skin)+
  path('M-91-26Q-47-42-37-75Q31-43 95-83Q27-87-57-95Z','#95262b50')+
  oval(-6,32,48,34,url('blush'))+oval(96,24,23,24,url('blush'))+
- eyes(mood,w)+repeat(5,i=>dot(-21+9*i,22+Math.sin(i*2)*4,1.8,'#99312699'))+
+ eyes(mood,w)+(mood==='joy'?line('M-28 13l-7 6M-30 4l-10 3M98 5l7 4','#973523',2.7):'')+repeat(5,i=>dot(-21+9*i,22+Math.sin(i*2)*4,1.8,'#99312699'))+
  (w||son===1?'':son===2?path('M-65-39L-44-42C-54 43-29 86 37 94Q88 92 110 39Q109 134 23 128Q-57 117-65-39',hair)+
  path('M4 48Q28 25 52 41Q69 29 97 48Q74 55 54 45Q26 57 4 48',hair):path('M-69-43Q-44-53-47-5C-47 15-26 57 4 42Q31 27 52 40Q88 33 98 49Q107 41 110 15C122 55 109 82 117 91Q109 93 101 86C107 119 77 156 38 165Q50 154 40 145C13 176-38 157-54 127Q-43 138-21 131C-67 128-85 95-88 73L-71 79Q-96 41-69-43',url('beard'))+
  path('M-50 31Q-38 77 8 62Q-21 90-50 31M-55 85Q-23 119 5 99Q-20 130-55 85M71 135Q94 114 86 88Q103 113 71 135','#ae483045')+
@@ -409,9 +422,11 @@ function bird(talking=false,pose=''){
    path('M-25 68Q-28 25 16 18Q64 11 65-9Q77 52 32 68Q-3 81-25 68',url('bib'))+
    path('M-44 14Q0-12 17-9L62 6Q11 6-5 22Q-21 33-44 14',dark)+
    path('M-38-20Q-9-62 44-47Q-2-50-38-20M-92-75Q-56-70-37-52Q-65-63-92-75M-22-65Q19-72 41-55Q16-64-22-65','#77dfce')+
-   beak+eye+repeat(4,i=>at(-1-i*10,27+i%2*6,oval(0,0,3,7,'#ffe2ac'),1,48))+
-   path('M12 28Q38 21 53 13Q41 26 12 28','#ffdf86'),1,sleep?25:talking?-8:tilt?10:0)+
-  at(0,0,wing,1,sleep?11:talking?5:0)
+   beak+eye+(pose==='lost'?line('M-8-34Q8-32 31-48',hair,6):
+   talking?line('M-9-37Q10-53 30-42',dark,4):'')+
+   (talking&&pose!=='sleep'?line('M125-53l14-17M139-30l21-8M140-6l19 4','#96391e',5):'')+repeat(4,i=>at(-1-i*10,27+i%2*6,oval(0,0,3,7,'#ffe2ac'),1,48))+
+   path('M12 28Q38 21 53 13Q41 26 12 28','#ffdf86'),1,sleep?25:pose==='lost'?16:talking?-8:tilt?10:0)+
+  at(0,0,wing,1,sleep?11:pose==='lost'?-11:talking?14:0)
 }
 function perch(){
  return path('M-670 47Q-379-39-187-13Q-34 3 165-4Q84 33-54 37Q-133 54-225 142L-180 51Q-320 32-670 231',url('trunk'))+
@@ -499,28 +514,33 @@ const families={Claude:['Haiku','Sonnet','Opus'],GPT:['Luna','Sol','Astra']};
 const acts=[
  ['The beginning',[
   ['cover','In the beginning was a man.'],
-  ['before','Before agentic systems, there was the LLM.'],
+  ['before','He could answer questions.'],
+  ['example','What sings at dawn?'],
+  ['exampleReply','A bird!'],
+  ['learn','The man learned through training.'],
   ['means','In our story, the man is the LLM.'],
-  ['spell','Large Language Model (LLM)'],
-  ['learn','A model learns from examples. We call that training.']
+  ['spell','LLM stands for Large Language Model.'],
+  ['train','We train the LLM to answer questions.'],
+  ['modelQuestion','The bird asks the LLM, “What sings at dawn?”'],
+  ['modelReply','The LLM answers, “A bird!”']
  ]],
  ['Three sons',[
   ['sons','The man had three sons.'],
-  ['traits','In our story, one was dumb, one was average, and one was smart.'],
+  ['traits','Each had a gift. One sang, one told stories and one solved puzzles.'],
   ['families','Models come in families, too.'],
   ...Object.entries(families).flatMap(([family,list])=>list.map((name,i)=>['family',family+' · '+name,family,i])),
   ...['Claude','GPT','Gemini'].map((name,i)=>['recap','Three LLM families · '+name,null,i])
  ]],
  ['In and out',[
-  ['flow','A question goes in.',0],['flow','An answer comes out.',1],
-  ['flow','What is two plus seven?',2],['flow','Nine.',3]
+  ['flow','What is two plus seven?',0],['flow','Nine.',1],
+  ['flow','The question goes in. Input.',2],['flow','The answer comes out. Output.',3]
  ]],
  ['The visitors',[
   ...animals.flatMap((animal,i)=>[
    ['ask','What am I?',i],['reply','You’re a '+animal+'.',i]
   ]),
-  ['training','He knew what they were.'],
-  ['trained','An LLM learns from examples. We call that training.']
+  ['training','The man learned to tell animals apart.'],
+  ['trained','We train the LLM to tell animals apart, too.']
  ]],
  ['The names',[
   ...names.flatMap((name,i)=>[
@@ -534,12 +554,13 @@ const acts=[
   ['what','What they are. Training.'],
   ['who','Who they are. Memory.'],
   ['why','Why am I so forgetful?',0],
-  ['alone','On its own, an LLM has no memory of past conversations.'],
+  ['alone','He sees only the question. He needs the earlier words too.'],
+  ['remind','Without memory, the LLM forgets Pip’s name.'],
   ['pray','God, please help me remember.']
  ]],
  ['A helper',[
   ['gift','God said, “I’ll give you a helper.”'],
-  ['woman','The woman is memory. She records their conversation.'],
+  ['woman','She listens and writes down their names.'],
   ...names.flatMap((name,i)=>[
    ['repeat','My name is '+name+'.',i],['write','She writes down '+name+'’s name.',i]
   ]),
@@ -549,31 +570,64 @@ const acts=[
    ['known','Of course, '+name+'!',i]
   ])
  ]],
+ ['One request',[
+  ['saved','The woman is memory. She reminds him of their names.'],
+  ['chatTurn','In a chat you ask, “Who has the longest neck?”',0],
+  ['chatTurn','He answers, “Grace.” Now he waits for you.',1],
+  ['goal','One request. Say good night to everyone.',0],
+  ['goal','Can he stop after Grace?',1]
+ ]],
  ['The loop',[
-  ['loop','The man is the LLM. The woman is memory.',0],
-  ['loop','She records his greeting to Grace.',1],
-  ['loop','She reminds him that Butch is next.',2],
-  ['loop','She records his greeting to Butch.',3],
-  ['loop','She reminds him that Pip is next.',4],
-  ['loop','LLM + Memory (in a loop)',5],
-  ['conversation','A red circle with arrows pointing clockwise.','ring'],
-  ['conversation','Agentic loop. Each reply helps choose the next step.','name'],
-  ['conversation','The LLM joins the loop. Here the LLM is Claude Opus.','model'],
-  ['conversation','Input. Pip asks, “What’s my name?” Memory adds, “My name is Pip.”','ask'],
-  ['conversation','Output. Claude Opus replies, “You’re Pip!”','reply'],
-  ['conversation','Input goes to the LLM.','in'],
-  ['conversation','Output comes from the LLM.','out'],
-  ['conversation','Input goes to the LLM again.','in'],
-  ['conversation','Output. Input. Output. The loop repeats.','repeat'],
-  ['conversation','Agentic loop','focusLoop'],
-  ['conversation','Agentic loop plus LLM','focusModel'],
-  ['conversation','Agentic loop plus LLM equals an agentic system.','system']
+  ...[
+   ['ring','A bold red circle. Arrows point clockwise.'],
+   ['faces','She checks who’s left. He says good night.'],
+   ['ready','The goal is to say good night to all three friends.'],
+   ['first','The helper reminds him. Grace, Butch and Pip are waiting.'],
+   ['grace','He says good night to Grace. The helper marks Grace as greeted.'],
+   ['two','She checks. Butch and Pip are still waiting.'],
+   ['butch','He says good night to Butch. The helper marks Butch as greeted.'],
+   ['one','She checks. Only Pip is waiting.'],
+   ['pip','He says good night to Pip. The helper marks Pip as greeted.'],
+   ['none','She checks. Nobody is left. All three have a greeting.'],
+   ['stop','He stops because everyone has a greeting.'],
+   ['again','One request. Each result guides the next step.'],
+   ['agent','An agent can take several steps toward one goal. You only asked once.'],
+   ['name','An agent keeps taking steps toward a goal. The repeated steps form an agentic loop.']
+  ].map(([stage,title])=>['conversation',title,stage])
+ ]],
+ ['Inside the loop',[
+  ...[
+   ['model','The man stands for an LLM. Her reminders represent memory.'],
+   ['opus','Claude Opus is one example of an LLM.'],
+   ['recall','Memory brings back what Pip said. My name is Pip.'],
+   ['ask','Pip asks, “What’s my name?” His question and his earlier words go to Claude Opus.'],
+   ['reply','Claude Opus replies, “You’re Pip!”'],
+   ['in','Input. The question and earlier words go in.'],
+   ['out','Output. The reply comes out.'],
+   ['in','Input goes in again.'],
+   ['out','Output comes back again.'],
+   ['repeat','Input and output alternate.'],
+   ['result','The last result goes back in with the goal.'],
+   ['greeted','The goal is to greet all three. Grace already has a greeting.'],
+   ['waiting','The next input includes the two friends still waiting, Butch and Pip.'],
+   ['choose','The model chooses Butch and says good night.'],
+   ['focusLoop','The red circle shows the agentic loop.'],
+   ['focusModel','The LLM chooses the next step. Here it is Claude Opus.'],
+   ['system','A loop with an LLM and memory. Together they form an agentic system.']
+  ].map(([stage,title])=>['conversation',title,stage])
  ]],
  ['Meet agents',[
-  ['chatting','You can chat with an agent.'],
+  ['chatDemo','You can ask for an idea.'],
+  ['chatDemo','The chat gives you an idea.',1],
+  ['chatting','You can ask questions in a chat.'],
+  ['buildDemo','You can ask for a change, too.'],
   ['coding','A coding agent can build an app.'],
   ['project','Tell Claude Code what you want.',0],
-  ['project','“Add stars above Pip’s nest.”',1]
+  ['project','“Add stars above Pip’s nest.”',0],
+  ['project','“Add stars above Pip’s nest.”',1],
+  ['project','“Make just one star bigger.”',1],
+  ['project','“Make just one star bigger.”',2],
+  ['project','Ask for a change in everyday words.',2]
  ]],
  ['Good night',[
   ['goodnight','Good night, Pip!',0],['end','And it was good.']
@@ -582,8 +636,8 @@ const acts=[
 const scenes=acts.flatMap(a=>a[1]),chapters=acts.map(a=>scenes.indexOf(a[1][0])),last=scenes.length-1;
 // Model names and places to meet agents
 // https://platform.claude.com/docs/en/models/overview
-// https://developers.openai.com/api/docs/guides/model-selection
-// https://aistudio.google.com/docs/models
+// https://developers.openai.com/api/docs/models
+// https://ai.google.dev/gemini-api/docs/models
 // https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude
 // https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt
 // https://code.claude.com/docs/en/overview
@@ -597,17 +651,55 @@ const icons={
 };
 
 function opening(id){
- const start=id==='cover',before=id==='before',learn=id==='learn',spell=id==='spell';
  const x=tall?C:443;
- let copy;
- if(start)copy=text(0,0,'In the beginning',77)+text(0,101,'was <tspan class="slant" fill="'+blue+'">a man.</tspan>',92);
- else if(before)copy=text(0,-22,'Before agentic systems,',58)+text(0,65,'there was the <tspan class="slant" fill="'+blue+'">LLM.</tspan>',68);
- else if(spell)copy=text(0,-34,'Large Language',73)+text(0,59,'Model <tspan class="slant" fill="'+blue+'">(LLM)</tspan>',79);
- else if(learn)copy=text(0,-40,'A model learns',60)+text(0,27,'from examples.',60)+italic(0,104,'We call that training.',49,blue);
- else copy=cap(0,-39,'In our story',tall?32:28)+text(0,55,'The man <tspan fill="'+blue+'">= LLM</tspan>',74);
- const z=tall?Math.min(1.92,(H-353)/425):1.46;
- return at(tall?C:1050,H-(tall?z*255:392),portrait(start||before?'awe':learn?'talk':'listen'),z,0,-1)+
+ const laptop=rect(-274,-178,548,347,ink,24)+rect(-257,-161,514,305,paper,13)+
+  path('M-315 169H315Q305 205 276 205H-276Q-305 205-315 169','#357875')+rect(-64,169,128,11,'#8ac8ba',4)+
+  ornament(0,-101,blue)+text(0,50,'LLM',156,blue);
+ const model=id==='modelQuestion'||id==='modelReply';
+ if(model||id==='example'||id==='exampleReply'){
+  const y=Y+(tall?621:403),asked=id==='example'||id==='modelQuestion';
+  return at(tall?167:332,y+62,visitor(0,asked,'tilt'),tall?.88:1.25)+
+   (model?at(tall?563:1070,y,laptop,tall?.60:.99):at(tall?589:1070,y,portrait(asked?'think':'talk'),tall?.93:1.24,0,-1))+
+   say(tall?216:359,Y+(tall?295:141),['What sings','at dawn?'],tall?180:376,y-162,question,54,tall?373:503)+
+   (asked?'':appear(say(tall?577:1068,Y+(tall?295:141),['A bird!'],tall?555:1030,y-(model?(tall?113:195):(tall?195:239)),answer,64,tall?308:388)))
+ }
+ const copy={
+  cover:text(0,0,'In the beginning',77)+text(0,101,'was <tspan class="slant" fill="'+blue+'">a man.</tspan>',92),
+  before:text(0,-12,'Ask him a question.',61)+italic(0,76,'He could answer.',69,blue),
+  learn:text(0,-12,'The man learned',68)+italic(0,76,'through training.',70,blue),
+  means:cap(0,-39,'In our story',tall?32:28)+text(0,55,'The man is the <tspan fill="'+blue+'">LLM.</tspan>',66),
+  spell:text(0,-20,'LLM stands for',58)+italic(0,66,'Large Language',74,blue)+italic(0,149,'Model.',74,blue),
+  train:text(0,-12,'We train the <tspan fill="'+blue+'">LLM</tspan>',66)+text(0,76,'to answer questions.',59)
+ }[id];
+ const z=tall?Math.min(1.89,(H-370)/425):1.46;
+ return (id==='spell'||id==='train'?at(tall?C:1050,Y+(tall?677:393),laptop,tall?1.04:.97):
+  at(tall?C:1050,H-(tall?z*251:392),portrait(id==='cover'?'awe':id==='before'?'talk':id==='learn'?'think':'listen'),z,0,-1))+
   appear(at(x,tall?Y+177:H-483-Y,ornament(0,-119)+copy,tall?.94:1))
+}
+function bridge(id,n){
+ if(id==='saved'||id==='remind'){
+  const saved=id==='saved',y=Y+(tall?679:362);
+  return roundel(at(0,-11,portrait(saved?'whisper':'think',saved),.99,0,-1),tall?C:1058,y,216,url('haze'),saved?red:blue)+
+   at(tall?C:425,Y+(tall?222:331),ornament(0,-131)+
+   (saved?cap(0,-54,'In our story',28,red)+text(0,34,'The woman is <tspan fill="'+red+'">memory.</tspan>',59)+
+    italic(0,116,'She reminds him of their names.',42,red):
+    italic(0,-34,'Without memory,',68,red)+text(0,53,'the LLM forgets',60)+text(0,133,'Pip’s name.',62)))
+
+ }
+ if(id==='chatDemo'||id==='buildDemo'){
+  const build=id==='buildDemo',y=Y+(tall?662:425);
+  return text(C,Y+(tall?99:86),build?'Ask it to make the change.':n?'You get an idea.':'Ask for an idea.',tall?48:60)+
+   at(C,y,rect(-337,-230,674,452,ink,28)+rect(-320,-212,640,416,paper,16)+
+    rect(-331,222,662,18,'#467570',8)+at(-239,-114,bird(true),.49)+
+    say(63,-120,build?['Add stars above','Pip’s nest.']:['How could I brighten','Pip’s night sky?'],-116,-12,question,39,472)+
+    (n?appear(say(-66,92,['Try adding stars.'],171,182,answer,44,448)+fleck(234,102,2,rust)+fleck(268,53,.84,rust)):''))
+ }
+ const goal=id==='goal',y=Y+(tall?516:358),gap=tall?228:354;
+ return text(C,Y+(tall?131:102),goal?'One request for all three':'One question in a chat',tall?48:60)+
+  italic(C,Y+(tall?230:192),goal?'“Say good night to everyone.”':n?'“Grace.”':'“Who has the longest neck?”',tall?46:60,goal||!n?question:answer)+
+  repeat(3,k=>at(C+(k-1)*gap,y,animalSeal(2-k,0,0,tall?91:119)+text(0,tall?170:190,bedtime[k],tall?49:53)+
+   (n&&!goal&&!k?appear(fleck(90,-97,1.4,rust)) :'')))+
+  (n?appear(text(C,Y+(tall?886:668),goal?'Can he stop after Grace?':'Now he waits for you.',tall?47:54)):'')
 }
 function sprig(x,y,d,c){
  return at(x,y,line('M0 0Q-74-7-139-69',c,2)+repeat(6,i=>at(-15-i*18,-3-i*3-i*i,leaf(c),.36,i%2?-20:-100)),1,0,d)
@@ -670,11 +762,11 @@ function modelArt(family,i){
 function familyPage(id,family,j){
  const named=id==='family',recap=id==='recap',traits=id==='traits',sons=traits||id==='sons';
  const title=recap?'Three LLM families':named?'The '+family+' family of LLMs':sons?'The man had three sons.':'Models come in families, too.';
- const labels=recap?['Claude','GPT','Gemini']:named?families[family]:['Dumb','Average','Smart'];
+ const labels=recap?['Claude','GPT','Gemini']:named?families[family]:['Songs','Stories','Puzzles'];
  const top=Y+(tall?130:117),c=named?brands[family][1]:ink;
  let s=named?at(C,top-(tall?32:26),mark(family,tall?85:86))+text(C,top+(tall?66:78),title,tall?46:64,c):
   text(C,top,title,tall?52:73);
- if(traits)s+=appear(italic(C,top+(tall?65:60),'In our story…',tall?43:36));
+ if(traits)s+=appear(italic(C,top+(tall?65:60),'Each had a gift.',tall?43:36));
  if(!sons&&!named&&!recap)return s+at(C,Y+(tall?524:411),
   repeat(2,i=>sprig(0,175,i?1:-1,'#ae732b'))+
   line('M0 200Q-28 23-151 18M0 200V-106M0 200Q28 23 151 18','#836634',9)+
@@ -684,9 +776,17 @@ function familyPage(id,family,j){
   const x=tall?(id==='sons'?C:traits?194:184):C+418*(i-1), y=Y+(tall?331+i*251:376);
   const r=tall?101:153;
   if(sons){
-   const child=portrait(['lost','listen','think'][i],false,i+1);
+   const child=portrait(['joy','talk','think'][i],false,i+1);
    s+=roundel(at(0,2,child,r/212,0,i===2?-1:1),x,y,r,['#ffcf79','#a0ccc1','#ffc2a0'][i]);
-   if(traits)s+=appear(italic(tall?C+107:x,tall?y+22:y+106+r,labels[i],tall?62:57));
+   if(traits){
+    const emblems=[
+     line('M-23 19V-25L26-35V10M-23-11L26-21',ink,7)+oval(-33,19,15,11,ink)+oval(16,11,15,11,ink),
+     path('M-41-26Q-13-31 0-17Q12-31 41-26V28Q21 23 0 37Q-21 23-41 28Z',paper,4,ink)+line('M0-17V36M-31-10l21 4m-21 9 21 4M30-10L10-6M30 4L10 8',ink,4),
+     path('M-29-29H-8C-29-58 29-58 8-29H29V-8C0-28 0 28 29 8V29H8C28 0-28 0-8 29H-29V8C-58 28-58-28-29-8Z',blue,3,ink)
+    ];
+    s+=appear(at(x+r*.79,y+r*.7,dot(0,0,55,ink)+dot(0,0,51,gold)+at(0,0,emblems[i],.83),tall?.71:.93)+
+     italic(tall?C+107:x,tall?y+22:y+106+r,labels[i],tall?62:57))
+   }
   }else if(i<=j){
    const name=labels[i],brand=recap?name:family;
    const item=at(x,y,seal(brand,named?modelArt(family,i):null),tall?.89:1.08)+
@@ -698,9 +798,8 @@ function familyPage(id,family,j){
 }
 function products(coding,caption){
  const pair=coding?['Claude Code','Codex']:['Claude','ChatGPT'];
- return (tall?text(C,Y+91,'Agentic systems come',53)+text(C,Y+152,'in different forms.',53):
-  text(C,Y+111,'Agentic systems come in different forms.',58))+
-  italic(C,Y+(tall?237:196),caption,tall?42:55)+
+ return text(C,Y+(tall?109:102),coding?'Coding agents':'Chat',tall?68:76)+
+  italic(C,Y+(tall?201:184),caption,tall?39:53)+
   appear(pair.map((name,i)=>{
    const x=tall?C:421+i*598,y=Y+(tall?409+383*i:385);
    return at(x,y,seal(name),tall?1:1.13)+text(x,y+(tall?195:230),name,tall?68:73,brands[name][1])
@@ -715,7 +814,7 @@ function project(caption,stars){
  const screen=rect(-309,-190,618,386,ink,29)+rect(-298,-179,596,365,'#ffe3ae',19)+
   [rust,'#d49732',sea].map((c,i)=>dot(-271+25*i,-161,7,c)).join('')+
   '<clipPath id="scene">'+rect(-298,-144,596,330,'white',15)+'</clipPath>'+
-  g(sky+(stars?appear(lights.map(([x,y,z])=>dot(x,y,z*51,url('starlight'))+fleck(x,y,z,paper)+fleck(x+15*z,y-18*z,z*.22,gold)).join('')):''),'clip-path="url(#scene)"');
+  g(sky+(stars?appear(lights.map(([x,y,z])=>dot(x,y,z*(stars===2&&x===120?86:51),url('starlight'))+fleck(x,y,z*(stars===2&&x===120?2.6:1),paper)+fleck(x+15*z,y-18*z,z*.22,gold)).join('')):''),'clip-path="url(#scene)"');
  const x=tall?C:421,y=Y+(tall?381:385);
  return (tall?text(C,Y+91,'You don’t have to be',56)+text(C,Y+156,'a coder.',56):
   text(C,Y+111,'You don’t have to be a coder.',70))+
@@ -728,16 +827,16 @@ function arrowTip(out){
  return line(out?'M-18-16L0 0L-18 16M-36-16L-18 0L-36 16':'M-18-16L0 0L-18 16',out?answer:question,6)
 }
 function flow(j){
- const math=j>1,output=j%2===1,y=Y+(tall?530:362);
+ const math=j<2,output=j>0,y=Y+(tall?530:362);
  const left=tall?130:221,r=tall?97:144;
- const label=math?'For example…':j?'An answer comes out.':'A question goes in.';
+ const label=math?(j?'He answers.':'You ask.'):(j===3?'The answer comes out.':'The question goes in.');
  function side(out){
   const x=out?W-left:left,c=out?answer:question;
-  const words=out?(math?'9':'Answer'):(math?'2 + 7?':'Question');
+  const words=out?'9':'2 + 7?';
   const arrow=tall?at(C,y,line(out?'M105-91Q184-146 242-72':'M-242-72Q-184-146-105-91',c,6)+
    at(out?242:-105,out?-72:-91,arrowTip(out),1,out?52:35)):
    at(C+(out?r+28:-310),y-8,line('M0 0H'+(out?120:138),c,6)+at(138,0,arrowTip(out)));
-  return arrow+text(x,y+23,words,tall?(math?60:47):math?76:62,c)+cap(x,y+97,out?'Output':'Input',tall?33:28,c)
+  return arrow+text(x,y+23,words,tall?(math?60:47):math?76:62,c)+(j>=(out?3:2)?appear(cap(x,y+97,out?'Output':'Input',tall?33:28,c)):'')
  }
  return text(C,Y+(tall?211:112),label,tall?57:68)+
   roundel(at(0,0,portrait(output?'talk':'listen'),r/208,0,-1),C,y,r)+text(C,y+r+84,'LLM',tall?50:55,blue)+
@@ -801,9 +900,9 @@ function dialogue(id,words,i){
 const spokenName=i=>'<tspan fill="'+red+'" class="slant">'+names[i]+'</tspan>';
 function chart(id){
  const trained=id==='trained';
- const title=trained?'An LLM learns from examples.':'He knew what they were.';
- let s=text(C,Y+(tall?136:110),title,tall?(trained?44:48):65);
- if(trained)s+=italic(C,Y+(tall?210:179),'We call that training.',tall?41:42,blue);
+ const title=trained?'We train the LLM':'The man learned';
+ let s=text(C,Y+(tall?136:103),title,tall?54:65);
+ s+=italic(C,Y+(tall?210:175),trained?'to tell animals apart, too.':'to tell animals apart.',tall?49:56,blue);
  for(let i=0;i<3;i++){
   const x=tall?157:322+i*396,y=Y+(tall?377+i*225:344);
   s+=animalSeal(i,x,y,tall?88:111)+text(tall?462:x,tall?y+18:y+232,['Bird','Dog','Giraffe'][i],tall?65:55,blue)
@@ -835,7 +934,7 @@ function interlude(id){
  if(later)return at(C,Y+(tall?465:331),ornament(0,-122,gold)+italic(0,0,'A moment later…',tall?73:97,paper)+
  at(0,133,swallow(-83,-12,.9,-19)+swallow(17,13,.62,6)+swallow(82,-42,.51,-17),1).replaceAll(ink,gold));
  if(alone)return at(tall?C:988,H-(tall?415+Y*.46:327),portrait('lost'),1.33,0,-1)+
-  at(tall?C:445,tall?Y+207:H-511-Y,ornament(0,-94)+text(0,0,'On its own, an LLM',61)+text(0,78,'has no memory of',61)+italic(0,153,'past conversations.',61));
+  at(tall?C:445,tall?Y+207:H-511-Y,ornament(0,-94)+text(0,0,'He sees only the',60)+text(0,73,'new question.',60)+italic(0,164,'He needs the names, too.',46));
  if(pray)return path('M'+(C+113)+' 0h240L'+(C+22)+' '+H+'h-590Z','#fffcca66')+
   at(tall?C-65:427,H-(tall?433+Y*.25:321),portrait('pray'),1.29)+
   at(tall?C+91:635,H-(tall?240+Y*.25:128),prayingHands,1.06)+
@@ -847,7 +946,7 @@ function interlude(id){
  if(woman)return at(tall?C:1040,H-(tall?391+Y*.46:326),portrait('listen',true),1.31,0,-1)+
   at(tall?C-107:824,H-(tall?153+Y*.46:72),quill()+hand()+path('M-145 118L-79 180L-276 433L-399 384Z',url('dress')),.98,-13,-1)+
   appear(at(tall?C:527,Y+(tall?154:135),ornament(0,-91,red)+cap(0,-27,'In our story',tall?32:28,red)+
-   text(0,58,'The woman',72)+italic(0,140,'= Memory',76,red)+text(0,208,'She records their conversation.',41,red)))
+   text(0,58,'She listens.',72)+italic(0,140,'She writes.',76,red)))
 }
 const prayingHands=path('M-120 304L-55 51C-82 6-65-55-43-104Q-36-114-31-102L-11-143Q-4-153 2-141Q10-153 15-139L34-83Q46-98 50-78L64-6Q66 27 44 57L107 302Z',url('skin'))+
  path('M1-136C-3-65 10-11-10 48L-39 236L26 235L11 44Q3-53 1-136','#9b342758')+
@@ -890,129 +989,121 @@ function reminder(id,words,i){
   at(w,wy,portrait(whisper?'whisper':'listen',true),z,0,-1)+
   at(m,y,portrait(asking?'listen':whisper?'think':'joy'),z,0,-1);
  if(asking)return s+appear(say(tall?315:355,y-(tall?323:319),['Do you remember','my name?'],x+22,y+41-[169,151,211][i]*scale,question,51,562));
- if(!whisper)return s+appear(say(m,y-(tall?310:309),[words],m-26,y-186*z,answer,tall?53:59,tall?504:568));
+ if(!whisper)return s+appear(at(m+128*z,y-134*z,fleck(0,0,.98,paper)+fleck(32,35,.44,gold)+fleck(-22,-42,.45,gold))+say(m,y-(tall?310:309),[words],m-26,y-186*z,answer,tall?53:59,tall?504:568));
  const tip=w-121*z,by=y-(tall?315:362);
- const bubble=say(tall?327:742,by,['<tspan class="slant">'+words+'</tspan>'],tip,wy+62*z,red,tall?53:60,tall?550:616,true);
+ const bubble=say(tall?327:742,by,['<tspan class="slant">'+words.replace(names[i],'<tspan fill="'+ink+'">'+names[i]+'</tspan>')+'</tspan>'],tip,wy+62*z,red,tall?53:60,tall?550:616,true);
  return s+appear(bubble+at(w-141*z,wy+67*z,line('M0-13l-18-5M-2 0l-25 3M3 12l-15 9',red,4),z))
 }
 const bedtime=[...names].reverse();
-const goal='Say good night to each friend.';
-function describeLoop(step){
- if(step===5)return 'In our story, LLM plus memory, in a loop.';
- if(!step)return 'The man is the LLM. The woman is memory. Their goal is to say good night to each friend.';
- const i=step<=2?0:1;
- return 'The man says, “Good night, '+bedtime[i]+'!” '+(step%2?'She records what he said.':'She reminds him, “'+bedtime[i+1]+' is next.”')
-}
-// Each arc runs from one speaker to the other. The return path is a half turn of the first.
-function loopArrow(back,active,formula=false){
- const a=tall?161:286,h=tall?88:formula?76:105,bow=tall?102:89,c=red;
- const d='M-'+a+' -'+h+'Q0 -'+(h+2*bow)+' '+a+' -'+h;
- const arc='<path d="'+d+'" pathLength="1" fill="none" stroke="'+c+'" stroke-width="8" stroke-linecap="round"'+(active?' class="trace"':'')+'/>';
- const tip=at(a,-h,path('M4 0L-36-19L-26 0L-36 19Z',c),1,Math.atan2(2*bow,a)*180/Math.PI);
- return at(0,0,arc+(active?g(tip,'class="tip"'):tip),1,back?180:0)
-}
-function loop(step){
- const formula=step===5,recording=step===1||step===3;
- const x=tall?124:270,r=tall?96:137,y=Y+(tall?472:formula?368:351),i=step<=2?0:1;
- const man=roundel(at(0,0,portrait(recording?'talk':'listen'),r/206),x,y,r,'#deefff',blue);
- const woman=roundel(at(0,0,portrait(recording?'write':step&&!formula?'whisper':'listen',true),r/219,0,-1),W-x,y,r,'#ffe0ce',red);
- let s=man+woman;
- if(formula){
-  s+=cap(C,Y+(tall?95:65),'In our story',tall?33:27)+
-   text(C,Y+(tall?195:148),'<tspan fill="'+blue+'">LLM</tspan> + <tspan fill="'+red+'">Memory</tspan>',tall?76:82)+
-   at(C,y,loopArrow(false,step===5,true)+loopArrow(true,step===5,true))+
-   italic(C,y+20,'(in a loop)',tall?48:66,ink);
-  return s
- }
- const base=y+r+(tall?63:74);
- s+=text(C,Y+(tall?108:93),goal,tall?44:61)+
-   text(x,base,'LLM',tall?50:57,blue)+text(W-x,base,'Memory',tall?49:57,red);
- for(let k=0;k<3;k++){
-  const xx=C+(k-1)*(tall?92:131),radius=tall?34:44;
-  s+=animalSeal(2-k,xx,y,radius);
-  if(k<Math.ceil(step/2)){
-   const tick=at(xx+radius*.76,y+radius*.74,dot(0,0,20,ink)+line('M-9 0l7 7L10-8',paper,5),tall?.84:1);
-   s+=recording&&k===i?appear(tick):tick
-  }
- }
- if(!step)return s;
- const greeting=text(C,y-(tall?242:76),'“Good night, '+bedtime[i]+'!”',tall?51:48,answer);
- s+=at(C,y,loopArrow(false,recording))+(recording?appear(greeting):greeting);
- if(step>=2)s+=at(C,y,loopArrow(true,!recording));
- if(!recording)s+=appear(italic(C,y+(tall?280:115),'“'+bedtime[i+1]+' is next.”',tall?54:48,red));
- return s+appear(text(C,Y+(tall?935:659),recording?'She records what he said.':'She reminds him who’s next.',tall?47:53,red))
-}
-// The same Claude sunburst appears in the family portrait and on the ring.
-function opus(focus){
- const halo=focus?appear(dot(0,0,137,'#ffe399')+
-  [52,77,103,128,232,257,283,308].map(a=>at(0,0,line('M0-147V-164','#b86a19',6),1,a)).join('')):'';
- const rule=line('M56 0H94M-56 0H-94','#b37536',2)+fleck(100,0,.32,clay)+fleck(-100,0,.32,clay);
- return at(0,65,halo+seal('Claude'),.49)+text(0,168,'Claude Opus',45,clay)+
-  at(0,192,rule+cap(0,11,'LLM',30,blue))
-}
-// One arrowhead travels in with the question. Two travel out with the reply.
-function messageBall(out){
- const c=out?answer:question,edge=out?'#ffb440':'#79c9ff';
- return dot(0,0,32,paper)+dot(0,0,28,c)+
-  line('M-21-6A22 22 0 0 1 12-18',edge,3)+dot(-21,1,1.6,edge)+
-  line(out?'M-10-9L-1 0L-10 9M2-9L11 0L2 9':'M-5-11L7 0L-5 11',paper,5)
-}
+// The model is always at twelve o’clock, memory at six. A single click
+// carries one message. The next click begins where the previous one ended.
 function passage(r,input,live){
- const ball=out=>at(0,-r,messageBall(out),tall?1.16:1);
- const bead=input?ball(false):ball(true)+g(ball(false),live?'class="phase incoming"':'class="depart" opacity="0"');
- // Without motion show the endpoint, or both sides of the repeating exchange.
- const trip=at(0,0,g(bead,'class="traveller" transform="rotate(180)"'),1,input?180:0);
- return live?g(trip,'class="moving"')+g(at(0,0,ball(false),1,-90)+at(0,0,ball(true),1,90),'class="still"'):trip
+ function comet(out){
+  const c=out?answer:question,edge=out?'#ffb12f':'#65bdff';
+  return repeat(5,i=>at(0,0,dot(0,-r,6+i*4,paper)+dot(0,-r,4+i*4,edge),1,-33+i*5))+
+   at(0,-r,dot(0,0,40,paper)+dot(0,0,35,c)+dot(0,0,30,edge)+dot(0,0,26,c)+
+    line(out?'M-13-10L-3 0L-13 10M1-10L11 0L1 10':'M-6-12L8 0L-6 12',paper,6))
+ }
+ const marker=live?comet(true)+g(comet(false),'class="change"'):comet(!input);
+ return g(at(0,0,g(marker,live?'class="lap"':'class="traveller"'),1,input?180:0),'class="moving"')+
+  g((live||input?at(0,0,comet(false),1,-90):'')+(live||!input?at(0,0,comet(true),1,90):''),'class="still"')
 }
 function conversation(stage){
- const r=tall?302:252,cy=Y+(tall?508:337),z=tall?1.2:1;
+ const r=tall?294:269,cy=Y+(tall?520:353),z=r/256;
+ const steps=['first','grace','two','butch','one','pip','none'],n=steps.indexOf(stage);
+ const story=['faces','ready',...steps,'stop','again','agent','name','model'].includes(stage);
  const focusLoop=stage==='focusLoop'||stage==='system',focusModel=stage==='focusModel'||stage==='system';
- const asking=stage==='ask',story=asking||stage==='reply',live=stage==='repeat',input=asking||stage==='in';
- const arrows=repeat(4,i=>at(0,0,at(0,-r,
-  path('M-27-32Q-1-12 38 0Q0 12-27 32L-13 0Z',red)+
-  line('M-16-18L15 0L-16 18','#ffbc83',2.5)),1,90*i-45));
+ const live=stage==='repeat',input=n>=0?n%2===0:['ask','in','result','waiting','repeat'].includes(stage);
  const circle=(c,w)=>g(dot(0,0,r,'none'),'stroke="'+c+'" stroke-width="'+w+'"');
- let s=dot(0,0,r,'#fffdf270');
- if(focusLoop)s+=appear(circle('#ffda75',43));
- s+=g(circle(red,19)+arrows,stage==='focusModel'?'opacity=".38"':'');
- if(stage==='ring')return at(C,cy,s);
- if(stage==='name'){
-  s+=appear(text(0,-19,'Agentic',76,red)+italic(0,82,'loop',86,red));
-  s+=tall?text(0,434,'Each reply helps choose',46)+text(0,492,'the next step.',46):
-   text(0,335,'Each reply helps choose the next step.',52);
-  return at(C,cy,s)
+ const arrows=repeat(4,i=>at(0,0,at(0,-r,
+  path('M-29-33Q-4-14 42 0Q-4 14-29 33L-15 0Z',red)+
+  line('M-15-18L15 0L-15 18','#ffc771',3)),1,90*i-45));
+ const ring=circle(red,21)+circle('#f96d54',3)+arrows;
+ let s=dot(0,0,r,'#fffdf3a0')+(focusLoop?appear(circle('#ffc54d',51)):'')+
+  g(ring,stage==='focusModel'?'opacity=".26"':'');
+ function side(right,heading,lines,c,dim=false){
+  const x=tall?0:right?506:-506,y=tall?(right?448:-407)+(right?1:-1)*Math.min(Y*.32,38):0;
+  const block=(heading?cap(0,-lines.length*29-13,heading,heading==="Input"||heading==="Output"?37:tall?30:28,c):'')+
+    lines.map((v,i)=>text(0,23+(i-(lines.length-1)/2)*59,v,Math.min(55,(tall?1150:725)/v.length),c,'slant')).join('');
+  const cue=live?g(line('M-74 0H74',c,4)+fleck(-85,0,.35,c)+fleck(85,0,.35,c),
+   'class="beat '+(right?'sendBeat':'')+'"'):'';
+  return at(x,y,(dim?g(block,'opacity=".8"'):live?block:appear(block))+at(0,lines.length>1?74:51,cue))
  }
- if(stage!=='focusLoop'){
-  const model=at(0,-r,opus(focusModel),z);
-  s+=stage==='model'?appear(model):model
+ const done=()=>at(C,cy,s);
+ if(stage==='ring')return done();
+ const man=roundel(at(-2,-3,portrait(n===6||stage==='stop'?'joy':n<0?'listen':input?'think':'talk'),.29,0,-1),0,0,60,'#deefff',blue);
+ const woman=roundel(at(7,0,portrait(n<0?'listen':input?'whisper':'write',true),.27),0,0,60,'#ffe0ce',red);
+ const rays=repeat(16,k=>at(0,0,line('M0-68v-8','#b95918',5),1,k*22.5));
+ const model=story?man:(focusModel?appear(rays+dot(0,0,66,gold)):'')+at(0,0,seal('Claude'),.45);
+ const top=at(0,-164,model)+(story?'':text(0,-57,'Claude Opus',38,clay));
+ const bottom=at(0,164,woman)+(story?'':text(0,91,'Memory',37,red));
+ s+=at(0,0,(stage==='focusLoop'?g(top+bottom,'opacity=".55"'):top+bottom),z);
+ if(stage==="faces"){s+=side(false,"She checks",["Who’s left?"],question)+side(true,"He says",["Good night."],answer);return done()}
+ if(stage==='agent'){
+  s+=text(0,22,'An agent',tall?76:70,red)+side(false,'One goal',['Several steps.'],ink)+side(true,'',['You only','asked once.'],ink);
+  return done()
  }
- if(stage==='model'||focusLoop||focusModel){
-  s+=text(0,43,'Agentic loop',tall?71:61,stage==='focusModel'?ink:red);
-  if(focusModel)s+=appear(text(0,tall?144:129,'+ LLM',tall?81:71,blue));
-  if(stage==='system')s+=appear(italic(0,tall?461:346,'= Agentic system',tall?78:76,ink))
- }else{
-  const memory=roundel(at(0,1,portrait('listen',true),.21,0,-1),-106,0,44,'#ffe0ce',red)+
-   text(46,16,'Memory',47,red);
-  s+=at(12*z,story?28:114*z,memory,z);
-  if(story){
-   s+=italic(0,tall?149:129,'“My name is Pip.”',tall?52:43,ink);
-   function message(out){
-    const c=out?answer:question,label=out?'Output':'Input',words=out?'You’re Pip!':'What’s my name?';
-    const face=out?roundel(at(0,0,portrait('talk'),.31,0,-1),0,0,65,'#fff0cb',c):
-     roundel(at(3,9,bird(true),.36),0,0,65,url('haze'),c);
-    if(tall)return at(out?22:72,out?426:-412,at(out?207:-301,0,face)+
-     cap(out?-84:0,-29,label,33,c)+text(out?-84:0,40,words,54,c));
-    return at((out?1:-1)*490,0,at(0,-91,face)+cap(0,39,label,29,c)+text(0,109,words,46,c))
-   }
-   s+=asking?appear(message(false)):message(false)+g(message(true),'class="release"')
-  }else{
-   const label=out=>g(text((out?1:-1)*r*.46,24,out?'Output':'Input',tall?62:54,out?answer:question),
-    live?'class="phase '+(out?'outgoing':'incoming')+'"':out?'class="release"':'');
-   s+=live?label(false)+label(true):label(!input)
+ if(stage==='name'||stage==='model'){
+  s+=at(0,0,text(0,-8,'Agentic',65,red)+italic(0,63,'loop',67,red),z);
+  if(stage==='model')s+=side(false,'The man',['The LLM'],blue)+side(true,'Her reminders',['Memory'],red);
+  else s+=side(false,'An agent',['can keep going'],ink)+side(true,'',['toward a goal.'],ink);
+  return done()
+ }
+ if(story){
+  const count=n<0?(stage==='ready'?0:3):Math.ceil(n/2);
+  const friends=repeat(3,k=>{
+   const mark=at(37,36,dot(0,0,24,paper)+dot(0,0,21,ink)+line('M-10 0l7 8L11-9',gold,6));
+   const lit=n>=0&&k===Math.floor(n/2);
+   return at(132*(k-1),0,(lit?dot(0,0,65,gold):'')+animalSeal(2-k,0,0,48)+
+    (k<count?(n>=0&&!input&&k===count-1?g(mark,'class="landing"'):mark):''))
+  });
+  s+=at(0,0,friends,z);
+  if(stage==='ready')s+=side(false,'The goal',['Good night','to all three.'],ink);
+  if(stage==='stop')s+=g(at(0,0,
+   [-1,1].map(d=>at(0,0,fleck(145,-97,1.08,rust)+fleck(174,-71,.54,rust)+fleck(94,95,.69,rust)+fleck(137,82,.46,rust)+
+    line('M100 98Q133 112 167 79','#bf7631',2.7)+dot(174,72,4,rust),1,0,d)).join(''),z),'class="stamp"');
+  if(stage==='stop')s+=side(false,'All three',['have a greeting.'],ink)+side(true,'',['He can stop.'],answer);
+  if(stage==='again')s+=side(false,'One request',['Three greetings.'],ink)+side(true,'Each result',['guides the','next step.'],red);
+  if(n>=0){
+   const i=Math.floor(n/2);
+   const remaining=[["Grace, Butch","and Pip."],['Butch and Pip.'],['Only Pip.'],['No one left!']];
+   const greet=k=>['“Good night,',bedtime[k]+'!”'];
+   s+=side(false,i===3?'She checks':i?'Still waiting':'She reminds him',remaining[i],question,!input);
+   if(n>0)s+=side(true,'He says',greet(input?i-1:i),answer,input);
+   s+=passage(r,input,false)
   }
+  return done()
+ }
+ if(stage==='opus')s+=side(false,'One example',['Claude Opus','is an LLM.'],blue);
+ if(['recall','ask','reply'].includes(stage)){
+  s+=at(0,0,italic(0,17,'“My name is Pip.”',43,red),z);
+  if(stage==='recall')s+=side(false,'Memory',['Pip’s earlier','words.'],red);
+  else{
+   s+=side(false,'Pip asks',['What’s my name?'],question,stage==='reply');
+   if(stage==='reply')s+=side(true,'The reply',['You’re Pip!'],answer);
+   s+=passage(r,input,false)
+  }
+ }
+ if(['in','out','repeat','result'].includes(stage)){
+  if(input||live)s+=side(false,'Input',stage==='result'?['The goal and','the last result.']:['Words go in.'],question);
+  if(!input||live)s+=side(true,'Output',['A reply','comes out.'],answer);
   s+=passage(r,input,live)
  }
- return at(C,cy,live?g(s,'class="live"'):s)
+ if(['greeted','waiting','choose'].includes(stage)){
+  const choosing=stage==='choose',waiting=stage==='waiting';
+  const marks=repeat(3,k=>at((k-1)*117,3,animalSeal(2-k,0,0,39)+
+   (k===0||k===1&&choosing?at(34,22,g(dot(0,0,20,ink)+line('M-9-1l6 7L10-8',gold,5),k?'class="landing"':'')):'')+
+   (waiting&&k===1?fleck(48,-31,.69,red):'')));
+  s+=at(0,0,marks,z)+side(false,stage==='greeted'?'Say good night':'Input',stage==='greeted'?['to all three.']:['Butch and Pip','still need a turn.'],question,choosing);
+  if(!waiting)s+=side(true,choosing?'Output':'Last result',choosing?['“Good night,','Butch!”']:['Grace had','her turn.'],answer);
+  if(stage!=='greeted')s+=passage(r,waiting,false)
+ }
+ if(focusLoop||focusModel){
+  if(stage!=='focusModel')s+=side(false,'The circle',['Agentic loop'],red);
+  if(focusModel)s+=side(true,'The model',['LLM'],blue);
+  if(stage==='system')s+=appear(at(0,0,italic(0,18,'Agentic system',49,ink),z))
+ }
+ return done()
 }
 // Pip’s bed in the closing illustration.
 function nest(size=1){
@@ -1041,7 +1132,8 @@ function ending(){
   fleck(C+231,y-181,1,paper)+fleck(C-236,y-104,.78,paper)
 }
 function page([id,words,i,j]){
- if(['cover','before','means','spell','learn'].includes(id))return opening(id);
+ if(acts[0][1].some(s=>s[0]===id))return opening(id);
+ if(['chatDemo','buildDemo','remind','saved','chatTurn','goal'].includes(id))return bridge(id,i);
  if(['sons','traits','families','family','recap'].includes(id))return familyPage(id,i,j);
  if(id==='flow')return flow(i);
  if(id==='what'||id==='who')return comparison(id==='who');
@@ -1049,7 +1141,7 @@ function page([id,words,i,j]){
  if(['later','alone','pray','gift','woman'].includes(id))return interlude(id);
  if(id==='repeat'||id==='write')return record(id,i);
  if(['again','whisper','known'].includes(id))return reminder(id,words,i);
- if(id==='loop')return loop(i);
+
  if(id==='conversation')return conversation(i);
  if(id==='chatting'||id==='coding')return products(id==='coding',words);
  if(id==='project')return project(words,i);
@@ -1058,7 +1150,7 @@ function page([id,words,i,j]){
 }
 function background(id,family){
  if(id==='family')return family==='Claude'?'clay':'ivory';
- if(['cover','before','means','spell','learn','gift','woman'].includes(id))return 'dawn';
+ if(acts[0][1].some(s=>s[0]===id)||id==='gift'||id==='woman')return 'dawn';
  if(id==='later')return 'deep';
  if(['forgetAsk','lost','hesitate','why','alone','pray'].includes(id))return 'rose';
  if(['goodnight','end'].includes(id))return 'night';
@@ -1084,9 +1176,13 @@ function render(resizing=false){
  if(['hesitate','lost','why','known','pray','goodnight'].includes(id))spoken='The man says, '+title;
  if(id==='write')spoken=title+' '+spoken;
  if(id==='whisper')spoken='She whispers, “'+title+'”';
- if(id==='loop')spoken=describeLoop(animal);
- if(id==='project')spoken+=' '+(animal?'Stars appear over the nest.':'Pip sleeps under a dark sky.');
- if(id==='conversation')spoken=title;
+
+ if(id==='project')spoken+=' '+(animal===2?'One star is much bigger.':animal?'Seven stars over the nest.':'Pip sleeps under a dark sky.');
+ if(id==='conversation'||id==='goal'||id==='chatTurn')spoken=title;
+ if(id==='example'||id==='exampleReply')spoken='A bird asks, “What sings at dawn?”'+(id==='exampleReply'?' The man replies, “A bird!”':'');
+ if(id==='modelQuestion'||id==='modelReply')spoken='The bird asks, “What sings at dawn?”'+(id==='modelReply'?' The LLM replies, “A bird!”':'');
+ if(id==='train'||id==='spell')spoken=title;
+ if(id==='project'&&animal===1&&scenes[index-1][2]===1)spoken+=' The stars are the same size as before.';
  art.setAttribute('aria-label',spoken);
  $('#counter').textContent=(index+1)+' / '+scenes.length;
  $('#prev').disabled=index===0;$('#next').disabled=index===last;

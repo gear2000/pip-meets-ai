@@ -25,7 +25,7 @@ button svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-linec
 #overview{margin-left:auto}
 main{position:relative;isolation:isolate;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none}
 #art{width:100%;height:100%;display:block;font:normal 1em Book,Georgia,serif}
-#art .cap{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.13em}
+#art .cap{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.105em}
 #art .slant{font-style:italic}
 #art .whisper path{stroke-dasharray:11 8}
 main:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3' stitchTiles='stitch' type='fractalNoise'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath filter='url(%23a)' opacity='.24' d='M0 0h220v220H0z'/%3E%3C/svg%3E") 0 0/220px;mix-blend-mode:soft-light}
@@ -68,8 +68,25 @@ h2{font:32px Book,serif;margin:5px 0 20px}
  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
  @keyframes pen{0%{transform:translate(var(--reach),0)}30%{transform:translate(calc(var(--reach)*.75),-6px)}50%{transform:translate(calc(var(--reach)*.50),3px)}75%{transform:translate(calc(var(--reach)*.25),-5px)}100%{transform:translate(0)}}
 }
+#art text{font-kerning:normal}
 @media(max-width:460px){#brand span{display:none}#act{flex:1}}
-</style>
+@media(prefers-reduced-motion:no-preference){
+ .stamp{animation:stamp .46s cubic-bezier(.2,.9,.32,1.45) both;transform-box:fill-box;transform-origin:center}
+ @keyframes stamp{from{opacity:0;transform:scale(.45) rotate(-13deg)}}
+ .arrive{animation:appear .35s .94s ease-out both}
+ .draw{stroke-dasharray:1;animation:trace 1.25s ease-in-out both}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hop{animation:journey 1.25s ease-in-out both}
+ @keyframes journey{from{transform:translate(var(--dx),var(--dy))}to{transform:translate(0)}}
+ .pack{animation:pack 1.35s .28s ease-in-out both}
+ @keyframes pack{
+  0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.14)}
+  12%{opacity:1}
+  48%{transform:translate(calc(var(--dx)*.46),calc(var(--dy)*.54 - 50px)) scale(1.15) rotate(-5deg)}
+  100%{transform:translate(0)}
+ }
+}</style>
 </head>
 <body>
 <div id="book">
@@ -249,40 +266,60 @@ function scenery(mode){
 }
 // Portraits share a three-quarter view. The eyes follow the other speaker.
 function eyes(mood,woman=false){
- const worried=['lost','pray','think'].includes(mood),down=mood==='write',up=mood==='pray'||mood==='awe';
+ const worried=mood==='lost'||mood==='pray',down=mood==='write',up=mood==='pray'||mood==='awe';
+ const smile=mood==='joy',thinking=mood==='think',quiet=mood==='whisper';
  return [-1,1].map(d=>{
-  const small=d===1,z=small?.79:1;
-  const white=path(worried?'M-21 0Q-5-27 17-6Q23 15 0 16Q-17 16-21 0':'M-22 0Q-4-22 19-5Q23 11 2 12Q-15 12-22 0','#fff7dc');
-  const iris=at(down?5:7,up?-4:down?3:worried?2:1,dot(0,0,worried?10:11,hair)+dot(-3,4,5,'#78402b')+dot(1,-1,7,'#191626')+dot(4,-4,3.4,'white'));
-  const lid=down?'M-22 0Q-4-11 19-5':mood==='joy'?'M-21 5Q-4-14 17 3':worried?'M-21 0Q-3-28 18-5':'M-22 0Q-4-22 19-5';
-  const brow=worried?'M-25-23Q-11-22 19-41Q20-21-25-23':down?'M-24-17Q-17-30 18-20Q6-16-24-17':'M-25-20Q-11-41 15-29Q21-26 19-21Q-3-30-25-20';
-  return at(small?83:4,small?-6:0,
-   (mood==='joy'?'':down?at(0,2,white+iris,.87):white+iris)+line(lid,hair,woman?5:3)+
-   (woman?line('M-18 2l-8-4m12 6-6-8',hair,3):'')+
-   at(0,0,path(brow,hair),1,0,-d),z)
+  const far=d===1,z=far?.8:1;
+  const lid=smile?'M-21 4Q-5-15 17 2':down?'M-21 2Q-5-8 18 1':
+   up||worried?'M-21 0C-12-18 10-19 19-5':'M-22 0Q-5-21 19-5';
+  const white=path(lid+(down?'Q2 23-21 2Z':up||worried?'C20 17-9 20-21 0Z':'Q20 10 3 12Q-13 13-22 0Z'),'#fff8e6');
+  const iris=at(thinking?-2:down?5:7,up?-3:down?5:worried?3:1,
+   dot(0,0,10.6,hair)+path('M-9 0C-5 9 6 10 9-1Q9 9 1 9Q-7 9-9 0','#b86831')+
+   dot(1,-1,7,'#161525')+dot(4,-4,3.1,'#fffef4')+dot(-4,3,1.5,'#f8bd64'),down?.7:1);
+  const brow=worried?'M-25-19Q-5-24 15-39Q24-39 17-30Q0-16-25-19':
+   thinking&&!far?'M-25-27Q-7-22 18-27Q22-16 10-17Q-14-18-25-27':
+   down?'M-24-17Q-17-30 18-20Q6-16-24-17':
+   'M-25-20Q-11-41 15-29Q21-26 19-21Q-3-30-25-20';
+  const lift=up?-6:thinking&&far?-10:quiet?4:mood==='talk'?-5:0;
+  return at(far?83:4,far?-6:0,
+   (smile?line('M-21 11Q-16 15-11 15','#ac4226',2):white+iris)+line(lid,hair,woman?4.5:3.5)+
+   (woman?at(far?18:-20,far?-4:0,line('M0 0l-6-5M4-2l-5-7',hair,2.8),1,0,-d):'')+
+   at(0,lift,path(brow,hair),1,0,-d),z)
  }).join('')
 }
+function expression(mood,w,beard){
+ const lip=beard?'#ffb46c':w?'#601e2c':'#7f2925';
+ if(mood==='whisper')return path('M40 56Q47 46 60 54Q68 64 54 71Q42 72 40 56','#4c1925',3,lip)+
+  line('M44 69Q49 74 56 72','#ff9768',2.7);
+ if(mood==='pray')return path('M35 56Q51 44 64 57Q63 78 40 71Z','#481827',2.5,lip)+
+  path('M42 69Q49 62 58 67Q54 72 42 69','#df684b');
+ if(mood==='lost')return path('M25 67Q39 43 68 61Q57 59 47 64Q35 62 25 67','#481827',2.7,lip);
+ if(mood==='talk'||mood==='joy'){
+  const joy=mood==='joy';
+  return path(joy?'M14 50Q45 65 76 45C68 86 29 90 14 50Z':'M19 51Q46 64 72 47C64 77 32 86 19 51Z','#481827',2.4,lip)+
+   path(joy?'M31 70Q43 60 61 71Q46 84 31 70':'M34 68Q46 61 57 68Q46 77 34 68','#e7755a')+
+   path(joy?'M19 54Q46 66 72 49Q69 57 63 60Q42 68 25 61Z':'M24 55Q47 65 68 51Q65 57 61 59Q46 66 30 61Z',paper)
+ }
+ const curve=mood==='think'?'M30 62Q42 54 61 60':mood==='awe'?'M32 55Q47 69 64 50':
+  mood==='write'?'M26 54Q47 66 63 50':'M20 51Q42 72 68 48';
+ return line(curve,lip,w?4.5:3.7)+(w?line('M37 65Q45 67 50 64','#f18c60',2.6):'')
+}
 function face(mood,w,son){
- const skin=url(w?'skin2':'skin'),talk=['talk','lost','pray','joy','whisper'].includes(mood);
+ const skin=url(w?'skin2':'skin');
  const nose=path('M49-20Q58-18 63 1L78 24Q78 35 51 35L43 31Z','#b74027a8')+
   path('M54-22Q59 4 73 20Q80 30 53 28Q43 20 54-22',skin)+line('M50 31q-7-4-11 0','#8e3023',3);
- const mouth=mood==='whisper'?'M42 55Q62 49 61 60Q58 72 42 65Z':mood==='lost'?'M27 65Q43 45 64 60Q54 69 27 65':
-  mood==='pray'?'M37 54Q53 46 61 59Q60 79 41 71Q35 66 37 54':
-  talk?'M20 52Q46 64 72 47Q61 80 36 71Q27 69 20 52':
-  mood==='think'?'M27 62Q43 53 64 59':'M22 52Q43 68 68 48';
  return path('M-99-44Q-79-118 21-111Q90-120 106-48Q115-19 109 12C123 80 81 119 25 121Q-49 114-70 44Q-104 46-99-44',skin)+
  path('M-91-26Q-47-42-37-75Q31-43 95-83Q27-87-57-95Z','#95262b50')+
  oval(-6,32,48,34,url('blush'))+oval(96,24,23,24,url('blush'))+
- eyes(mood,w)+repeat(5,i=>dot(-21+9*i,22+Math.sin(i*2)*4,1.8,'#99312699'))+
+ eyes(mood,w)+(mood==='joy'?line('M-28 13l-7 6M-30 4l-10 3M98 5l7 4','#973523',2.7):'')+repeat(5,i=>dot(-21+9*i,22+Math.sin(i*2)*4,1.8,'#99312699'))+
  (w||son===1?'':son===2?path('M-65-39L-44-42C-54 43-29 86 37 94Q88 92 110 39Q109 134 23 128Q-57 117-65-39',hair)+
  path('M4 48Q28 25 52 41Q69 29 97 48Q74 55 54 45Q26 57 4 48',hair):path('M-69-43Q-44-53-47-5C-47 15-26 57 4 42Q31 27 52 40Q88 33 98 49Q107 41 110 15C122 55 109 82 117 91Q109 93 101 86C107 119 77 156 38 165Q50 154 40 145C13 176-38 157-54 127Q-43 138-21 131C-67 128-85 95-88 73L-71 79Q-96 41-69-43',url('beard'))+
  path('M-50 31Q-38 77 8 62Q-21 90-50 31M-55 85Q-23 119 5 99Q-20 130-55 85M71 135Q94 114 86 88Q103 113 71 135','#ae483045')+
  line('M-28 84Q-5 106 21 91M-27 120Q-1 139 24 123M76 82Q71 105 45 112M51 129Q44 144 28 146','#e47c464f',3)+
  path('M-13 57Q10 54 22 39Q42 26 52 41Q65 30 79 43Q89 54 99 49Q94 64 75 58Q66 53 54 48Q5 76-13 57','#43212a'))+
- nose+at(w?-7:0,w?5:2,path(mouth,talk?'#451c27':'none',talk?2:4,w||son===1||son===2?'#762331':'#f3a065')+
- (mood==='talk'||mood==='joy'?path('M25 55Q47 64 69 50Q58 67 32 62',paper):''),w?.92:1)+
+ nose+at(w?-7:0,w?5:2,expression(mood,w,!w&&son!==1&&son!==2),w?.92:1)+
  path('M-62 13C-85-30-123-5-103 31Q-87 55-61 44',skin)+line('M-91 17Q-88 1-77 19L-83 28','#9d392a',4)+
- (w?dot(-76,43,8,gold)+oval(-76,63,8,15,url('trim')):'')
+ (w?dot(-76,43,8,url('trim'))+path('M-76 48Q-95 73-76 78Q-57 73-76 48',url('trim'))+line('M-80 64L-78 59',paper,2.6):'')
 }
 function curls(w,son){
  const locks=path('M-73 7Q-84-16-107-3C-151-23-157-66-131-96Q-123-157-71-149C-44-185 3-162 15-149Q66-173 95-129Q129-123 126-88C146-41 78-26 44-54Q65-49 74-62Q23-52-9-80Q-27-45-59-41Q-53-15-73 7',url('curls'))+
@@ -292,7 +329,9 @@ function curls(w,son){
  if(w)return path('M-76 17Q-125-29-108-90Q-70-176 38-136C105-134 145-74 111-45Q80-82 75-102C46-65-17-55-54-20L-72 14',url('curls'))+
  line('M-87-24Q-46-71 7-83Q41-93 56-119M-64-94Q-12-125 34-120M-55-53Q-9-68 28-86','#d4613466',3)+
  path('M-122-32Q-144-105-64-149Q-31-168 13-146Q-70-147-122-32',url('trim'))+
- at(-113,-83,repeat(7,i=>at(0,0,oval(0,-21,14,22,url('petal')),1,51.43*i))+dot(0,0,13,gold));
+ at(-113,-83,repeat(7,i=>at(0,0,oval(0,-21,14,22,url('petal'))+
+  path('M-9-29Q-6-46 6-38Q-3-39-9-29M0-10Q-5-18 1-30Q0-19 4-11','#ffc35883'),1,360*i/7))+
+  dot(0,0,13,url('trim'))+repeat(7,i=>at(0,0,dot(0,-10,1.6,'#ffef9d'),1,360*i/7)));
  if(son===1)return path('M-72 5L-107-24Q-165-117-72-127Q1-165 69-108Q115-109 114-62Q65-84-5-49Q-50-57-72 5',url('curls'))+
   repeat(9,i=>at(-108+i*24,-76-42*Math.sin(i*.43),dot(0,0,39,url('curls'))+line('M-24 3Q-29-29-1-27','#ce643d',3),.89+Math.cos(i*7)*.16,i*12));
  if(son===2)return locks+path('M-96-13Q-135-75-60-129Q25-196 91-128Q14-148-23-96Q-37-55-96-13',url('curls'))+line('M-83-48Q-36-144 47-139','#e68e46',6);
@@ -305,42 +344,55 @@ function portrait(mood='listen',woman=false,son=0){
   line('M-199-85Q-205-151-135-169M-185-82Q-197-121-155-151','#b94d32',3):'')+
  (son===1||son===2?'':path('M-107-89C-194-47-105 26-184 52Q-164 63-146 51C-179 103-117 160-65 121Q-51 156-12 136L55 64Q153 17 101-109',url('curls'))+
  line('M-136 31Q-130 60-158 77M-116 29Q-110 72-139 91M-104 65Q-107 93-123 99','#bf5b3666',3))+face(mood,w,son)+curls(w,son)+
- (son===3?line('M-30-12Q6-24 28-13Q36 24 4 24Q-30 25-30-12M28-10Q49-20 62-11Q98-26 107-16Q115 15 88 17Q62 20 62-11M-30-11L-67-5',gold,5):'');
+ (son===3?line('M-30-12Q6-24 28-13Q36 24 4 24Q-30 25-30-12M28-10Q49-20 62-11Q98-26 107-16Q115 15 88 17Q62 20 62-11M-30-11L-67-5',gold,5)+line('M-20 0l10-10M-17 7l14-15M72 0l10-10','#fffadb9c',3):'');
  return (w?path('M-100-58Q-169-55-181 100Q-182 169-241 214Q-132 286 34 199L90-31',hair):'')+
- path('M-305 1200L-215 232Q-209 146-59 116Q89 119 145 174Q189 203 251 1200Z',coat)+
+ path('M-305 982L-215 232Q-209 146-59 116Q89 119 145 174Q189 203 251 982Z',coat)+
  path('M-228 539C-234 285-203 178-99 167Q-141 195-120 276Q-101 345-135 445L-71 323Q-82 407-95 562Z','#4d142936')+
- path('M-245 1200L-180 533Q-152 309-66 115L-21 105L138 161Q89 232 64 552L33 1200Z',url('trim'))+
- path('M-214 1200L-155 555Q-130 288-61 108L-14 117L125 160Q72 243 47 552L15 1200Z',w?'#ffe8ac':'#fff0c8')+
- path('M-81 104Q-67 207 54 258Q118 181 85 134L34 117L29 57Z',skin)+
+ path('M-245 982L-180 533Q-152 309-66 115L-21 105L138 161Q89 232 64 552L33 982Z',url('trim'))+
+ path('M-214 982L-155 555Q-130 288-61 108L-14 117L125 160Q72 243 47 552L15 982Z',w?'#ffe8ac':'#fff0c8')+
+ path('M-52 44Q-41 104-79 132Q-57 218 54 258Q118 181 85 134L34 117L29 57Z',skin)+
  path('M-57 139Q-15 221 60 231Q67 164 41 107Z','#8a2e294d')+
- path('M-37 118Q-7 231 184 239L225 551L275 1200H-25L-108 143Z',coat)+
+ path('M-37 118Q-7 222 146 236Q176 237 180 268L225 551L275 982H-25L-108 143Q-85 124-37 118',coat)+
  line('M-96 144Q-69 255 177 307M-85 135Q-47 242 183 294',gold,4)+
- repeat(11,i=>at(-69+22*i,201+97*(1-Math.pow(1-i/12,2)),path('M0-8L6 0L0 8L-6 0Z',gold),1,28-i*2))+
- path('M-173 189Q-241 260-273 545L-320 1200H-115L-107 559Q-149 402-105 293Q-82 190-173 189',coat)+
+ repeat(11,i=>at(-69+22*i,201+97*(1-Math.pow(1-i/12,2)),path('M0-8L6 0L0 8L-6 0Z',url('trim'))+dot(0,0,2,paper),1,28-i*2))+
+ path('M-173 189Q-241 260-273 545L-320 982H-115L-107 559Q-149 402-105 293Q-82 190-173 189',coat)+
  path('M-164 227Q-208 321-196 412Q-191 310-164 227M-134 266Q-182 424-109 524Q-156 387-134 266','#68223444')+
- line('M-214 258Q-182 176-140 196','#ffe8987a',4)+at(0,0,head,1,angle)
+ line('M-214 258Q-182 176-140 196','#ffe8987a',4)+
+ path('M-99 189Q-62 274 154 326Q-56 294-99 189M-95 255Q-32 336 98 350Q-26 349-95 255','#361b4329')+at(0,0,head,1,angle)
 }
-// Pip faces right on his branch.
+// Visitors face right. Each can speak, listen, or turn back to the reader.
 function bird(talking=false,pose=''){
- const blue=url('blue'),dark='#113852';
- return line('M-12 66L-9 95L9 96M36 55L43 93L60 94M-9 95L-17 101M43 93L34 99','#662d22',5)+
- path('M-43 14Q-109 53-192 29Q-159 59-104 63L-160 72Q-118 92-49 67Z',dark)+
- path('M-183 34Q-140 55-75 43Q-122 64-183 34',blue)+
- path('M-120 55Q-77 23-59-48C-39-129 77-100 93-28C118 82-2 111-120 55',blue)+
- path('M-39 75Q5 73 21 8L90-36C122 26 71 102-39 75','#fff1cf')+
- path('M5 53Q-2 37 4-44L91-38Q103-5 91 20Q64 60 5 53',url('bib'))+
- at(26,-52,path('M-78 29Q-65-12-97-53L-66-39Q-99-79-113-82Q-74-82-48-65Q-71-86-69-99Q-51-75-15-72C39-79 72-39 65 8Q51 45-3 37Z',blue)+
- path('M-25 68Q-28 25 16 18Q64 11 65-9Q77 41 32 72Z',url('bib'))+
- path('M-44 14Q0-12 17-9L62 6Q11 6-5 22Q-21 33-44 14',dark)+
- path('M-36-19Q-13-65 44-49Q-1-50-36-19','#77dfce')+
- (talking?path('M62-13L123-36L66 4L111 19L60 12Z','#6e3025')+path('M58-14L122-36L62-4M64 6L111 19L63 14',gold):
- path('M62-10L117-3L62 10Z','#db6926')+path('M62-10L117-3L61 1Z',gold))+
- (pose==='sleep'?line('M5-13Q20 6 35-14',hair,5):
- dot(18,-14,20,'#ffc96a')+dot(18,-14,17,'#142036')+dot(23,-21,5,paper)+dot(13,-9,2,'#62aeb3'))+
- repeat(4,i=>at(-6-i*10,29+i%2*6,oval(0,0,3,7,'#ffe2ac'),1,48)),1,pose==='sleep'?25:talking?-8:pose==='tilt'?10:0)+
- path('M-119 53Q-91 32-63-9Q-41-45-3-16Q24 35-69 58Q-81 60-119 53',dark)+
- path('M-103 40Q-75 19-61-13Q-33-49-8-12Q-4 21-103 40',blue)+
- repeat(4,i=>at(-27-i*14,4+i*8,path('M-25 7Q-5 5 4-8Q2 7-25 7','#79d6bd'),1,-10))
+ const blue=url('blue'),dark='#113852',sleep=pose==='sleep',tilt=pose==='tilt';
+ const beak=talking?
+  path('M59-11L123-36L68 4L111 19L60 12Z','#632732')+
+  path('M62 1Q74 1 83 9L63 8','#fb8965')+
+  path('M58-14Q81-26 123-36L62-4M64 6L111 19Q80 20 61 13',url('trim')):
+  path('M60-9L117-3Q85 9 61 10Z','#cd5122')+path('M59-10Q82-11 117-3L60 1Z',url('trim'));
+ const eye=sleep?line('M2-14Q17 6 36-12','#092b3b',6)+line('M3-12Q18 7 35-10','#f6cc75',2.7):
+  dot(18,-14,21,url('trim'))+dot(18,-14,18,'#112134')+
+  path('M4-12Q18 6 32-14Q31 0 18 1Q6 0 4-12','#275975')+
+  dot(tilt?20:22,-16,12,'#0c182c')+dot(24,-21,5.5,'#ffffeb')+dot(12,-8,2.6,'#98e9d9');
+ const wing=path('M-125 54C-94 37-80 0-59-19Q-24-53-2-16C17 32-33 69-125 54',dark)+
+  path('M-113 49C-74 20-73-28-39-31Q-15-36-8-13Q-5 20-113 49',blue)+
+  path('M-105 47Q-65 39-44 20Q-48 39-105 47M-83 50Q-46 45-25 29Q-40 48-83 50M-56 52Q-23 44-11 30Q-24 49-56 52','#327f99')+
+  repeat(4,i=>at(-22-i*15,1+i*9,path('M-22 8Q-4 3 2-10Q4 3-22 8','#78ddc4'),1,-7))+
+  line('M-59-9Q-52-20-40-20M-39-10Q-35-14-30-13','#7eddcc',3);
+ return line('M-12 66L-9 95M36 55L43 93M-17 99Q-9 89 6 98M-5 95Q9 92 13 98M34 98Q41 89 55 96M46 93Q57 90 62 96','#662d22',5)+
+  path('M-43 14Q-109 53-192 29Q-159 59-104 63L-160 72Q-118 92-49 67Z',dark)+
+  path('M-183 34Q-140 55-75 43Q-122 64-183 34M-148 73Q-89 64-68 57Q-101 82-148 73',blue)+
+  path('M-120 55Q-77 23-59-48C-39-129 77-100 93-28C118 82-2 111-120 55',blue)+
+  path('M-39 75Q5 73 21 8L90-36C122 26 71 102-39 75','#fff1cf')+
+  path('M-2 53Q-6 30 4-44L91-38C112 21 63 71-2 53',url('bib'))+
+  path('M42 45Q62 42 74 22Q70 41 42 45M26 41Q47 35 54 22Q51 38 26 41','#ffbc5977')+
+  at(26,-52,path('M-78 29Q-65-12-97-53L-66-39Q-99-79-113-82Q-74-82-48-65Q-71-86-69-99Q-51-75-15-72C39-79 72-39 65 8Q51 45-3 37Z',blue)+
+   path('M-25 68Q-28 25 16 18Q64 11 65-9Q77 52 32 68Q-3 81-25 68',url('bib'))+
+   path('M-44 14Q0-12 17-9L62 6Q11 6-5 22Q-21 33-44 14',dark)+
+   path('M-38-20Q-9-62 44-47Q-2-50-38-20M-92-75Q-56-70-37-52Q-65-63-92-75M-22-65Q19-72 41-55Q16-64-22-65','#77dfce')+
+   beak+eye+(pose==='lost'?line('M-8-34Q8-32 31-48',hair,6):
+   talking?line('M-9-37Q10-53 30-42',dark,4):'')+
+   (talking&&pose!=='sleep'?line('M125-53l14-17M139-30l21-8M140-6l19 4','#96391e',5):'')+repeat(4,i=>at(-1-i*10,27+i%2*6,oval(0,0,3,7,'#ffe2ac'),1,48))+
+   path('M12 28Q38 21 53 13Q41 26 12 28','#ffdf86'),1,sleep?25:pose==='lost'?16:talking?-8:tilt?10:0)+
+  at(0,0,wing,1,sleep?11:pose==='lost'?-11:talking?14:0)
 }
 function perch(){
  return path('M-670 47Q-379-39-187-13Q-34 3 165-4Q84 33-54 37Q-133 54-225 142L-180 51Q-320 32-670 231',url('trunk'))+
@@ -455,31 +507,46 @@ function pond(far=false){
 }
 const road='M-247 145H182M-38 145V-92H243';
 function town(stage){
- const grove=at(-264,-153,tree(),.88)+at(-206,-141,tree(),.62);
+ const rand=random(927);
+ const flowers=repeat(44,k=>at((k%2?-1:1)*(83+rand()*228),-8+rand()*85,
+  path('M-3 6l-4-9 7 6 6-9-1 12','#437257')+dot(0,-4,4,k%3?paper:rust),.55+rand()*.52));
+ const grove=at(-264,-153,tree(),.88)+at(-206,-141,tree(),.62)+
+  at(85,-189,swallow(0,0,.44,-19)+swallow(35,-24,.29,14));
  let s=rect(-349,-263,698,540,'#86593632',38)+rect(-351,-271,702,540,'#bb8146',35)+rect(-345,-265,690,528,'#e6e8bb',31)+
   path('M-339-130Q-180-194-108-41T104 16Q279-58 339 25V99Q151 43 99 108T-153 71Q-245 16-339 52Z','#c7dc9e')+
   repeat(4,i=>rect(-337+168*i,-260,83,518,'#fff9df35',7))+
-  line(road,'#c29862',44)+line(road,paper,38)+grove+
+  flowers+line(road,'#c29862',44)+line(road,paper,38)+grove+
   at(121,37,tree(),.62)+at(155,56,tree(),.44)+
   at(-252,85,tree(),1.28)+at(-248,55,nest(),.35)+at(32,115,clockTower(),.81)+
   at(-38,-119,fountain(),.83)+at(237,-120,groceries(),.85)+at(256,123,pond(),.89);
- const trails={
-  clock:'M-247 145H-38',lost:'M-247 145H165',back:'M165 145H-38',
-  up:'M165 145H-38V-92',across:'M165 145H-38V-92H237',
-  left:'M-247 145H-38V-92',turn:'M-247 145H-38V-92H86',right:'M-247 145H-38V-92H237'
+ // Draw only the new stretch of road. Earlier footsteps stay put.
+ const legs={
+  clock:[-247,145,-38,145],lost:[-38,145,165,145],
+  back:[165,145,-38,145],up:[-38,145,-38,-92],
+  left:[-38,145,-38,-92],turn:[-38,-92,86,-92],
+  right:[86,-92,237,-92],across:[-38,-92,237,-92]
  };
- const fromPond=['back','up','across'].includes(stage),up=['up','left','across','right'].includes(stage);
- const [x,y]=stage==='turn'?[86,-92]:stage==='home'?[-247,145]:['lost','pond'].includes(stage)?[165,145]:
-  ['right','across'].includes(stage)?[237,-92]:[-38,up?-92:145];
- if(trails[stage]){
-  s+=line(trails[stage],red,10)+
-    at(fromPond?64:-150,145,path('M-10-14L11 0L-10 14',red),1,0,fromPond?-1:1);
-  if(up)s+=at(-38,4,path('M-15 9L0-13L15 9',red));
-  if(x===237||stage==='turn')s+=at(stage==='turn'?15:102,-92,path('M-10-14L11 0L-10 14',red))
- }
- return s+text(-247,216,'Home',36)+text(22,216,'Clock',36)+text(239,216,'Pond',36)+
-  text(-192,-79,'Fountain',36)+text(238,-26,'Store',36)+
-  roundel(at(3,5,bird(false),.206,0,fromPond&&stage==='back'?-1:1),x,y,32,paper,red)
+ const journeys={
+  home:[],pond:[],clock:['clock'],lost:['clock','lost'],back:['back'],
+  left:['clock','left'],turn:['clock','left','turn'],right:['clock','left','turn','right'],
+  up:['back','up'],across:['back','up','across'],choose:['back'],startTurn:['clock']
+ };
+ const steps=journeys[stage],waiting=['choose','startTurn'].includes(stage);
+ let x=stage==='home'?-247:165,y=145,dx=0,dy=0;
+ steps.forEach((leg,i)=>{
+  const [a,b,u,v]=legs[leg],last=i===steps.length-1&&!waiting;
+  x=u;y=v;dx=a-u;dy=b-v;
+  const color=leg==='lost'?rust:ink;
+  const d='M'+a+' '+b+'L'+u+' '+v;
+  s+='<path d="'+d+'" stroke="'+color+'" stroke-linecap="round" fill="none" stroke-width="11" pathLength="1" '+(last?'class="draw"':'')+'/>';
+  if(leg!=='right')s+=at((a+u)/2,(b+v)/2,g(path('M-13-15L14 0L-13 15Z',color),last?'class="arrive"':''),1,Math.atan2(v-b,u-a)*180/Math.PI)
+ });
+ if(waiting)s+=appear(at(-38,62,line('M0 29V-39M-18-21L0-41L18-21',red,11)));
+ const flipped=stage==='back'||stage==='choose';
+ const pip=roundel(at(3,5,bird(false,stage==='lost'?'lost':''),.22,0,flipped?-1:1),0,0,35,paper,red);
+ const pin=at(x,y,steps.length&&!waiting?g(pip,'class="hop" style="--dx:'+dx+'px;--dy:'+dy+'px"'):pip);
+ return s+text(-247,229,'Home',36)+text(22,229,'Clock',36)+text(239,229,'Pond',36)+
+  text(-192,-79,'Fountain',36)+text(238,-26,'Store',36)+pin
 }
 // The notebook keeps the conversation. The bag carries copies.
 const entries=['Home to store?','Left at the clock.','The tall clock?','Yes, the tall one.','Then where?','Right at the fountain.','I missed the turn.','I’m at the pond.','No bridge here.'];
@@ -492,16 +559,22 @@ function journal(n,mark=-1){
  const start=Math.max(0,n-4);
  return pageFrame()+repeat(Math.min(n,4),i=>{
   const k=start+i,y=102+i*80;
-  if(n>2&&k!==n-1&&k!==mark)return at(0,y-14,inkMarks(k),1.32);
+  if(n>2&&k!==mark&&k!==n-1&&n<9)return at(0,y-14,inkMarks(k),1.33);
   return (k===mark?rect(-237,y-42,470,55,'#ffdc78',9):'')+
-   italic(0,y,entries[k],k===5?41:46,colors[k])
+   italic(0,y,entries[k],k===5?39:43,colors[k])
  })
 }
 function slip(words,c=ink,marks=''){
  return rect(-185,-27,370,56,'#734322',5)+rect(-184,-28,368,53,paper,5)+
-  rect(-173,-19,7,34,c,3)+(marks||text(5,11,words,34,c))
+  rect(-173,-19,7,34,c,3)+(marks||text(5,11,words,Math.min(34,610/words.length),c))
 }
-function bag(n,short=false,carried=false){
+function bag(n,short=false,carried=false,notes=entries){
+ const extra=short?Math.max(0,n):0;
+ const summary=rect(-179,-76,358,178,paper,6)+
+  (carried?at(0,25,italic(0,0,'From home',50,ink)+at(0,35,ornament(0,0),.67)):
+   repeat(3,i=>italic(0,-35+i*54,['Home to store','Left at clock','Right at fountain'][i],34,ink)));
+ const updates=repeat(extra,i=>at(-8,-68-i*57,g(slip(entries[7+i],sea),i===extra-1?'class="stamp"':'')));
+
  const folded=path('M-197 139L-212-152L-176-194H177L222-156L203 139Z','#9a5226')+
   path('M-204-151L-176-189H177L219-151Z','#623129');
  return oval(12,194,243,26,'#64251e25')+line('M-92-153V-218C-92-316 92-316 92-218V-153','#954522',19)+
@@ -509,17 +582,16 @@ function bag(n,short=false,carried=false){
   path('M-213-155H187L179 192H-198Z','#f1ac55')+path('M187-155L222-156L205 165L179 192Z','#bc672e')+
   line('M201-142L197 142L180 181M197 142L204 161','#97451f',3)+
   rect(-195,-144,372,292,'#9b4a25',9)+
-  (short?at(-8,56,rect(-173,-79,346,167,paper,6)+line('M-134-40H134M-134 31H134','#ceac70',3)+
-   italic(0,16,'From home',47,ink)+at(-2,56,ornament(0,0),.62)):
-   repeat(n,i=>at(-8,116-i*57,slip(entries[i],colors[i],carried||(n>2&&i<n-1)?inkMarks(i):''))))+
+  (short?at(-8,41,summary)+updates:
+   repeat(n,i=>at(-8,116-i*57,slip(notes[i],colors[i],carried||notes===entries&&n>2&&i<n-1?inkMarks(i):''))))+
   path('M-199 149H179V192H-198Z','#da8437')+line('M-190 158H167','#ffd784',3)+
-  repeat(9,i=>fleck(-164+38*i,174,.41,'#803719'))
+  at(-9,174,countBadge(short?3+extra:n),.84)
 }
-const routeLines=['Go from home to the clock.','Turn left.','Turn right at the fountain.','Keep going to the store.'];
+const routeLines=['From home, go to the clock.','Turn left at the clock.','Turn right at the fountain.','Go straight to the store.'];
 function directions(n=4){
  return sheet(630,392)+ornament(0,53)+repeat(4,i=>{
   const y=125+i*69;
-  return line('M-267 '+(y+12)+'h534','#e9cd94',2)+(i<n?text(0,y,routeLines[i],42,ink,'slant'):'')
+  return line('M-267 '+(y+12)+'h534','#e9cd94',2)+(i<n?(i===n-1?appear:v=>v)(text(0,y,routeLines[i],42,i===n-1?rust:ink,'slant')):'')
  })
 }
 function pair(a,b){
@@ -538,11 +610,63 @@ function closeup(title,artwork){
  return at(C,Y+(tall?159:103),text(0,0,title,tall?48:56))+
   at(C,Y+(tall?645:444),artwork,tall?1.03:.91)
 }
+// The pocket is a cutaway. Five slips are a visual example, not a model limit.
+function countBadge(n){
+ return at(0,0,repeat(5,i=>at((i-2)*45,0,dot(0,0,16,ink)+dot(0,0,12,i<n?gold:paper)+
+  (i<n?line('M-6 0l4 5 8-10',ink,4):''))))
+}
+function duringTrip(){
+ return at(C,Y+(tall?659:408),at(0,144,perch(),1.41)+at(-58,8,bird(true),1.45)+
+  at(226,3,dot(0,0,104,paper)+dot(-96,76,18,paper)+dot(-133,100,9,paper)+orange(0,11,1.58)+at(0,-42,leaf(url('leaf')),.78,61)))+
+  appear(say(C,Y+(tall?237:124),['I’d love an orange!'],C+84,Y+(tall?481:231),sea,56,590))
+}
 function packing(n,caption){
- const y=Y+(tall?163:98);
- return at(C,y,text(0,0,caption,tall?44:55))+
-  (tall?at(C,Y+228,journal(n),.75,-2)+at(C,Y+867,bag(n),.91):
-   at(370,Y+215,journal(n),.96,-3)+at(1050,Y+466,bag(n),1.03))
+ const x=tall?C:1042,y=Y+(tall?827:431),z=tall?.91:1.06;
+ const fromX=tall?C:375,fromY=Y+(tall?149:176),k=Math.min(3,n-1);
+ const book=at(fromX,fromY,journal(n,n-1),tall?.81:1);
+ const slipY=116-(n-1)*57;
+ const copy=at(-8,slipY,g(slip(entries[n-1],colors[n-1]),'class="pack" style="--dx:'+((fromX-x)/z+8)+'px;--dy:'+((fromY+(86+80*k)*(tall?.81:1)-y)/z-slipY)+'px"'));
+ return text(C,Y+(tall?81:88),caption,tall?42:55)+book+
+  at(x,y,bag(n-1,false,n>2)+copy+at(-9,174,rect(-115,-22,230,44,'#da8437')+countBadge(n),.84),z)
+}
+function shadowBridge(){
+ const railing=path('M-169 33Q-13-88 169 33L169 56Q0-57-169 56Z','#a3552c')+
+  line('M-167 22Q0-93 167 22M-167 27Q0-88 167 27',gold,4)+
+  repeat(9,i=>at((i-4)*40,(i-4)**2*3.58-35,rect(-5,-44,10,51,'#743322',2)+dot(0,-46,7,gold)))+
+  line('M-166-24Q0-139 166-24','#8e3828',8);
+ return oval(0,59,217,36,'#78bec1')+line('M-106 55h52m77 11h74m-129 8h41',paper,4)+
+  at(0,-22,railing,.9)+path('M-147 4Q0-102 147 4L169 37Q0-77-169 37Z','#e99a50')+railing
+}
+function imagined(named){
+ const x=tall?C:1023,y=Y+(tall?716:448);
+ const thought=at(0,0,oval(0,0,250,115,paper)+dot(-120,-38,89,paper)+dot(6,-61,98,paper)+dot(125,-40,84,paper)+
+  at(0,-3,shadowBridge(),.94)+dot(-143,119,18,paper)+dot(-172,160,10,paper));
+ return at(x,y,portrait('think'),1.12,0,-1)+
+  at(tall?C+79:1099,Y+(tall?352:163),thought,tall?.78:.91)+
+  at(tall?C-76:451,Y+(tall?116:226),named?(text(0,0,'AI invented a fact.',55)+italic(0,75,'A hallucination',64,red)):
+    text(0,0,'He pictured a bridge.',tall?47:55))
+}
+function comparison(){
+ const y=Y+(tall?558:363);
+ const part=(left)=>at(0,0,text(0,-179,left?'From home':'From the pond',52)+
+  at(0,32,line('M-244 61H244M0 61V-121','#cf9c56',41)+line('M-244 61H244M0 61V-121',paper,35)+
+   at(79,19,clockTower(),.72)+at(0,61,line('M-178 0H-24Q0 0 0-24V-159M-17-142L0-161L17-142',red,11),1,0,left?1:-1)+
+   roundel(at(3,4,bird(),.28,0,left?1:-1),left?-181:181,61,47,paper,red))+
+  italic(0,224,left?'Turn left.':'Turn right.',62,red));
+ return tall?at(C,y-279,part(true),.91)+at(C,y+200,appear(part(false)),.91):
+  at(368,y,part(true))+at(1072,y,appear(part(false)))
+}
+function practice(n){
+ const prompts=['I’m at the pond.','There’s no bridge.','How do I walk to the store?','Which way at the clock?'];
+ const titles=['Tell AI where you are.','Repeat what matters.','Say what you need.','Ask about the tricky part.'];
+ const log=rect(-312,-216,624,432,ink,27)+rect(-295,-198,590,396,paper,15)+
+  repeat(n+1,i=>{
+   const row=at(0,-134+i*90,rect(-270,-34,540,71,i===n?'#ffdb80':'#d5ebe1',17)+text(0,14,prompts[i],i===2?37:41,ink));
+   return i===n?appear(row):row
+  });
+ return text(C,Y+(tall?125:103),titles[n],tall?47:57)+
+  at(tall?C:364,Y+(tall?384:417),roundel(at(14,17,bird(true),.9),0,0,171))+
+  at(tall?C:991,Y+(tall?805:413),log)
 }
 // She holds the handle out to him. The same bag returns with a shorter note.
 function carry(short){
@@ -553,8 +677,8 @@ function carry(short){
   line('M279 226L284 199M250 226L254 197M221 218L225 197','#8b3227',4);
  const x=C-251*z;
  return at(x,y,portrait('talk',true)+sleeve,z)+at(C+260*z,y,portrait('write'),z,0,-1)+
-  at(C,y+451*z,bag(2,short,true),.9*z)+at(x,y,grip,z)+
-  appear(say(tall?C:x+100,y-(tall?283:207),short?['Just four directions.']:['He can use what I bring.'],x+56,y-193*z,red,46,602))
+  at(C,y+451*z,bag(short?0:2,short,true),.9*z)+at(x,y,grip,z)+
+  appear(say(tall?C:x+100,y-(tall?283:207),short?['Just the route from home.']:['He sees what I pack.'],x+56,y-193*z,red,42,602))
 }
 function speak(who,s,mood='talk'){
  const pip=who==='pip',helper=who==='helper',man=who==='man',lines=s.split('|');
@@ -571,13 +695,13 @@ function atPond(words,check=false){
  const y=Y+(tall?688:465);
  return at(tall?482:1068,y-158,groceries(),tall?.86:1.32)+
   at(tall?449:1020,y+88,pond(tall),tall?3.25:4.72)+
-  at(tall?163:359,y+115,perch(),1.36)+at(tall?163:359,y-16,bird(!check,'tilt'),1.35)+
+  at(tall?163:359,y+115,perch(),1.36)+at(tall?163:359,y-16,bird(!check,'lost'),1.35)+
   (check?at(tall?C:499,Y+(tall?184:136),label(words),.87):appear(say(tall?C:421,y-(tall?416:324),words.split('|'),tall?234:442,y-218,sea,54,636)))
 }
 function opening(){
  const p=tall?C:1035,y=Y+(tall?692:404);
  return at(p,y+126,perch(),1.43)+at(p,y,bird(false,'tilt'),1.57)+at(p,y+102,nest(),1.34)+
-  appear(at(tall?C:478,Y+(tall?203:222),ornament(0,-114)+text(0,-4,'Why AI can',84)+italic(0,100,'lose track',107)))
+  appear(at(tall?C:478,Y+(tall?203:222),ornament(0,-114)+text(0,-4,'Why AI can',84)+italic(0,111,'lose track',101)))
 }
 function arrival(){
  const y=Y+(tall?736:520),p=tall?202:487;
@@ -590,13 +714,16 @@ const plain=s=>s.replaceAll('|',' ');
 const talk=(who,s,mood)=>page(({pip:'Pip',helper:'The helper',man:'The man'})[who]+' says, “'+plain(s)+'”',()=>speak(who,s,mood),'sky');
 const walk=(stage,s,alt)=>page(plain(s)+' '+alt,()=>mapPage(stage,s));
 const waterside=(s,check=false)=>page((check?'':'Pip says, ')+plain(s)+' The store is on the far side of the pond.',()=>atPond(s,check),'rose');
-const pack=(n,s)=>page(s+' The notebook and bag now include “'+entries[n-1]+'”',()=>packing(n,s));
+const pack=(n,s)=>page(s+' The notebook and bag now include “'+entries[n-1]+'” '+n+' of five spaces filled.',()=>packing(n,s));
 const focus=(s,draw,alt)=>page(plain(s)+' '+alt,()=>pair(label(s),draw()));
-const shortRoute=n=>page('The helper writes, '+routeLines.slice(0,n).join(' '),()=>pair(
+const shortRoute=n=>page('The helper traces the route from home and writes, '+routeLines.slice(0,n).join(' '),()=>pair(
  at(0,0,town(['','clock','left','turn','right'][n]),.96),at(0,-196,directions(n))));
 const acts=[
  ['From home',[
   page('Why AI can lose track. Pip wakes in his nest.',opening,'dawn'),
+  focus('Remember her|notebook?',()=>at(0,0,volume(),1.57,-11),'The helper carries the same red notebook.'),
+  focus('Can he see|every page|at once?',()=>roundel(at(0,0,portrait('think'),1.04,0,-1),0,0,231,'#deefff',blue),'The man needs the helper to bring him the right words.'),
+  page('Pip says, “I’d love an orange!”',duringTrip,'dawn'),
   talk('pip','How do I get to|the grocery store?'),
   talk('helper','Where are you?'),
   talk('pip','I’m at home.'),
@@ -607,9 +734,11 @@ const acts=[
  ['The bag',[
   page('She saves their words in her notebook. Home to store? Left at the clock.',()=>closeup('She saves their words.',at(0,-220,journal(2),1,-3)+at(203,61,quill(),.71,-20))),
   focus('Imagine she has|a grocery bag.',()=>bag(0),'The bag is empty.'),
+  focus('Our bag has|five spaces.',()=>bag(0),'The five circles stand for five spaces.'),
+  focus('She packs copies|for the man.',()=>bag(0),'The notebook stays with her.'),
   pack(1,'She packs Pip’s question.'),
   pack(2,'In goes the answer.'),
-  page('The helper brings the bag to the man. She says, “He can use what I bring.”',()=>carry(false),'sky'),
+  page('The helper carries copies of the question and answer to the man. He sees what she packs.',()=>carry(false),'sky'),
   talk('pip','The tall clock?'),
   pack(3,'Another question.'),
   talk('man','Yes, the tall one.'),
@@ -620,25 +749,37 @@ const acts=[
   focus('No room for|the next note.',()=>at(0,62,bag(5),.87)+at(0,-248,slip('Right at the fountain.',blue),1.09,-4),'The new note sits outside the full bag.'),
   page('The notebook still has the new answer. Right at the fountain.',()=>closeup('She still writes it down.',at(0,-220,journal(6,5)))),
   focus('Only so much|fits at once.',()=>bag(5),'The bag is full.'),
-  focus('AI can only use|so many words|at once.',()=>bag(5),'The bag stands for the amount of text the model can use at once.'),
-  focus('We call that space|the context window.',()=>bag(5),'The full bag illustrates the context window.')
+  focus('A model can use|only so much text|at once.',()=>bag(5),'A model’s limit depends on how much text it handles, not the number of notes.'),
+  focus('The words it|has right now|are its context.',()=>bag(5),'The slips are the words sent to the model.'),
+
+  focus('The space it has|is called the|context window.',()=>bag(5),'The full bag illustrates the context window.')
  ]],
  ['A missed turn',[
   walk('home','Off goes Pip.','He starts at home.'),
   walk('clock','There’s the clock.','Pip reaches the clock from the left.'),
+  walk('startTurn','He should|turn left here.','He faces right. His left leads up to the fountain.'),
   walk('lost','Oops. He went|straight past it.','Pip reaches the pond instead of turning left toward the fountain.'),
-  waterside('I’m lost.'),
+  waterside('I missed|the turn!'),
   waterside('I’m at the pond.'),
   waterside('There’s no|bridge here.'),
   page('She keeps writing. Right at the fountain. I missed the turn. I’m at the pond. No bridge here.',()=>closeup('She keeps writing.',at(0,-220,journal(9,7))+at(209,144,quill(),.7,-12)))
  ]],
  ['A shorter note',[
-  talk('helper','I’ll pick out|the directions.'),
+  focus('The full bag|can’t hold it all.',()=>bag(5),'Pip’s new location is still outside the bag.'),
+  talk('helper','I’ll keep just|the directions.'),
+  page('The helper looks back at the original directions.',()=>closeup('She finds the two turns.',at(0,-212,pageFrame()+at(0,58,ornament(0,0))+
+   repeat(2,i=>at(0,171+i*92,rect(-235,-44,470,60,'#ffdc78',9)+italic(0,0,entries[i?5:1],40,blue)))))),
+  walk('home','The old route|starts at home.','The helper is reviewing the original route. Pip is still at the pond.'),
   ...[1,2,3,4].map(shortRoute),
-  page('Four directions from home replace the long conversation in the bag.',()=>pair(at(0,-196,directions()),bag(0,true))),
-  page('She brings him the bag again. Just four directions from home.',()=>carry(true),'sky'),
+  page('The bag is still full of messages.',()=>pair(at(0,-196,directions()),bag(5,false,true))),
+  page('She replaces the messages with a note about the route from home. Two spaces are free.',()=>pair(at(0,-196,directions()),bag(0,true))),
+  page('She brings him the bag again. Just the route from home.',()=>carry(true),'sky'),
   focus('One short note|replaces a long|conversation.',()=>bag(0,true),'The bag now holds just the directions.'),
-  focus('We call that|compaction.',()=>bag(0,true),'The helper replaced the conversation in the bag with a summary.'),
+  focus('Now there’s room|for new words.',()=>bag(0,true),'Two spaces are free.'),
+  focus('Shortening the|conversation is|compaction.',()=>bag(0,true),'The helper replaced the conversation in the bag with a summary.'),
+ ]],
+ ['What got lost',[
+  focus('What’s missing?',()=>bag(0,true),'The summary starts at home.'),
   page('What did she leave out? The notebook says Pip is at the pond. The summary starts at home.',()=>pair(
    at(0,-260,text(0,0,'Saved',48,red)+at(0,43,journal(9,7))),
    at(0,-260,text(0,0,'In the bag',48,ink)+at(0,301,bag(0,true),.90)))),
@@ -649,27 +790,41 @@ const acts=[
   focus('The short note|left out where|Pip is now.',()=>bag(0,true),'The directions start at home.'),
   page('Pip told her there was no bridge. The short note left that out, too.',()=>closeup('Another detail got lost.',at(0,-220,journal(9,8)))),
   talk('pip','I’m at the pond.'),
+  focus('Now she adds|his location.',()=>bag(1,true),'The new slip says I’m at the pond.'),
+  talk('helper','He’s at the pond.'),
   talk('pip','Is there a shortcut?'),
   talk('man','Take the footbridge|to the store.'),
+  page('The man imagines a wooden bridge.',()=>imagined(false),'rose'),
   waterside('What bridge?'),
   waterside('There’s no bridge.',true),
   waterside('He made up|the bridge.',true),
-  focus('When AI invents|a fact, we call it|a hallucination.',()=>roundel(at(0,0,portrait('think'),1.16,0,-1),0,0,240,'#deefff',blue),'The man imagined a bridge.'),
-  focus('AI can make things|up even with|room to spare.',()=>bag(0,true),'There is plenty of space left in the bag.')
+  page('AI invented a fact. We call it a hallucination.',()=>imagined(true),'rose'),
+  focus('AI can make things|up even with|room to spare.',()=>bag(1,true),'The bag still has an empty space.')
  ]],
  ['Check the map',[
+  focus('Check what AI says|against what|you can see.',()=>at(0,0,pond(),2.92),'Pip can see that there is no bridge.'),
   focus('Repeat the|important details.',()=>at(0,-220,journal(9,7)),'The notebook records Pip’s location and the missing bridge.'),
   talk('pip','I’m at the pond.|There’s no bridge.'),
+  focus('She replaces the|old directions.',()=>bag(3,false,false,['Get to the store.',entries[7],entries[8]]),'Get to the store. I’m at the pond. No bridge here. Two spaces stay open for the question and answer.'),
   talk('pip','How do I get|to the store?'),
   talk('helper','Start at the pond.|No bridge.'),
   talk('man','Go back to|the clock.'),
   walk('pond','Check the answer|on the map.','The road runs from the pond back to the clock.'),
   walk('back','Back to the clock.','Pip approaches from the right.'),
   talk('pip','Do I turn left?'),
+  walk('choose','He’s facing|the other way.','Pip is at the clock facing left. The fountain is to his right.'),
+  page('The same clock from two directions. Turn left from home, right from the pond.',comparison),
   talk('man','From the pond,|turn right.'),
   walk('up','Right takes Pip|to the fountain.','Coming from the pond, Pip turns right at the clock and heads up.'),
-  talk('man','Turn right again.'),
+  talk('man','Turn right again|at the fountain.'),
   walk('across','There’s the store!','Pip turns right at the fountain and reaches the store.'),
+ ]],
+ ['Try it yourself',[
+  ...['Tell AI your starting point. I’m at the pond.','Repeat the important detail. There’s no bridge.','Say what you need. How do I walk to the store?','Ask about a tricky step. Which way at the clock?'].map((title,n)=>page(title,()=>practice(n))),
+  walk('pond','Check the route|on a real map.','Pip is at the pond.'),
+  walk('back','Back to the clock.','He approaches from the right.'),
+  walk('up','Right at the clock.','The first right takes him to the fountain.'),
+  walk('across','Right at the fountain.','The next right takes him to the store.'),
   page('Pip says, “Found it!” He picks out an orange at the grocery store.',arrival,'dawn')
  ]]
 ];

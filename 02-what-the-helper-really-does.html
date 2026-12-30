@@ -25,7 +25,7 @@ button svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-linec
 #overview{margin-left:auto}
 main{position:relative;isolation:isolate;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none}
 #art{width:100%;height:100%;display:block;font:normal 1em Book,Georgia,serif}
-#art .cap{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.13em}
+#art .cap{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.105em}
 #art .slant{font-style:italic}
 #art .whisper path{stroke-dasharray:11 8}
 main:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3' stitchTiles='stitch' type='fractalNoise'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath filter='url(%23a)' opacity='.24' d='M0 0h220v220H0z'/%3E%3C/svg%3E") 0 0/220px;mix-blend-mode:soft-light}
@@ -68,7 +68,30 @@ h2{font:32px Book,serif;margin:5px 0 20px}
  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
  @keyframes pen{0%{transform:translate(var(--reach),0)}30%{transform:translate(calc(var(--reach)*.75),-6px)}50%{transform:translate(calc(var(--reach)*.50),3px)}75%{transform:translate(calc(var(--reach)*.25),-5px)}100%{transform:translate(0)}}
 }
-</style>
+#art text{font-kerning:normal}
+@media(max-width:460px){#brand span{display:none}#act{flex:1}}
+@media(prefers-reduced-motion:no-preference){
+ .stamp{animation:stamp .46s cubic-bezier(.2,.9,.32,1.45) both;transform-box:fill-box;transform-origin:center}
+ @keyframes stamp{from{opacity:0;transform:scale(.45) rotate(-13deg)}}
+ .arrive{animation:appear .35s .94s ease-out both}
+ .draw{stroke-dasharray:1;animation:trace 1.25s ease-in-out both}
+}
+@media(prefers-reduced-motion:reduce){.moving{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .rainfall{animation:rainfall 1.05s linear 4}
+ @keyframes rainfall{from{transform:translate(15px,-42px)}to{transform:translate(-15px,42px)}}
+ .part{animation:part 1.15s .86s ease-in-out both}
+ @keyframes part{from{transform:translateX(0)}to{transform:translateX(-230px)}}
+ .approach{animation:walk 1.12s ease-in-out both}
+ @keyframes walk{0%{transform:translateX(var(--start))}25%,70%{translate:0 -9px}50%,100%{translate:0 0}100%{transform:translateX(0)}}
+ .still{display:none}
+ .traveller{animation:orbit 2.85s cubic-bezier(.42,0,.32,1) both}
+ @keyframes orbit{
+  0%,10%{transform:rotate(0deg)}
+  39%,57%{transform:rotate(90deg)}
+  90%,100%{transform:rotate(180deg)}
+ }
+}</style>
 </head>
 <body>
 <div id="book">
@@ -249,40 +272,60 @@ function scenery(mode){
 }
 // Portraits share a three-quarter view. The eyes follow the other speaker.
 function eyes(mood,woman=false){
- const worried=['lost','pray','think'].includes(mood),down=mood==='write',up=mood==='pray'||mood==='awe';
+ const worried=mood==='lost'||mood==='pray',down=mood==='write',up=mood==='pray'||mood==='awe';
+ const smile=mood==='joy',thinking=mood==='think',quiet=mood==='whisper';
  return [-1,1].map(d=>{
-  const small=d===1,z=small?.79:1;
-  const white=path(worried?'M-21 0Q-5-27 17-6Q23 15 0 16Q-17 16-21 0':'M-22 0Q-4-22 19-5Q23 11 2 12Q-15 12-22 0','#fff7dc');
-  const iris=at(down?5:7,up?-4:down?3:worried?2:1,dot(0,0,worried?10:11,hair)+dot(-3,4,5,'#78402b')+dot(1,-1,7,'#191626')+dot(4,-4,3.4,'white'));
-  const lid=down?'M-22 0Q-4-11 19-5':mood==='joy'?'M-21 5Q-4-14 17 3':worried?'M-21 0Q-3-28 18-5':'M-22 0Q-4-22 19-5';
-  const brow=worried?'M-25-23Q-11-22 19-41Q20-21-25-23':down?'M-24-17Q-17-30 18-20Q6-16-24-17':'M-25-20Q-11-41 15-29Q21-26 19-21Q-3-30-25-20';
-  return at(small?83:4,small?-6:0,
-   (mood==='joy'?'':down?at(0,2,white+iris,.87):white+iris)+line(lid,hair,woman?5:3)+
-   (woman?line('M-18 2l-8-4m12 6-6-8',hair,3):'')+
-   at(0,0,path(brow,hair),1,0,-d),z)
+  const far=d===1,z=far?.8:1;
+  const lid=smile?'M-21 4Q-5-15 17 2':down?'M-21 2Q-5-8 18 1':
+   up||worried?'M-21 0C-12-18 10-19 19-5':'M-22 0Q-5-21 19-5';
+  const white=path(lid+(down?'Q2 23-21 2Z':up||worried?'C20 17-9 20-21 0Z':'Q20 10 3 12Q-13 13-22 0Z'),'#fff8e6');
+  const iris=at(thinking?-2:down?5:7,up?-3:down?5:worried?3:1,
+   dot(0,0,10.6,hair)+path('M-9 0C-5 9 6 10 9-1Q9 9 1 9Q-7 9-9 0','#b86831')+
+   dot(1,-1,7,'#161525')+dot(4,-4,3.1,'#fffef4')+dot(-4,3,1.5,'#f8bd64'),down?.7:1);
+  const brow=worried?'M-25-19Q-5-24 15-39Q24-39 17-30Q0-16-25-19':
+   thinking&&!far?'M-25-27Q-7-22 18-27Q22-16 10-17Q-14-18-25-27':
+   down?'M-24-17Q-17-30 18-20Q6-16-24-17':
+   'M-25-20Q-11-41 15-29Q21-26 19-21Q-3-30-25-20';
+  const lift=up?-6:thinking&&far?-10:quiet?4:mood==='talk'?-5:0;
+  return at(far?83:4,far?-6:0,
+   (smile?line('M-21 11Q-16 15-11 15','#ac4226',2):white+iris)+line(lid,hair,woman?4.5:3.5)+
+   (woman?at(far?18:-20,far?-4:0,line('M0 0l-6-5M4-2l-5-7',hair,2.8),1,0,-d):'')+
+   at(0,lift,path(brow,hair),1,0,-d),z)
  }).join('')
 }
+function expression(mood,w,beard){
+ const lip=beard?'#ffb46c':w?'#601e2c':'#7f2925';
+ if(mood==='whisper')return path('M40 56Q47 46 60 54Q68 64 54 71Q42 72 40 56','#4c1925',3,lip)+
+  line('M44 69Q49 74 56 72','#ff9768',2.7);
+ if(mood==='pray')return path('M35 56Q51 44 64 57Q63 78 40 71Z','#481827',2.5,lip)+
+  path('M42 69Q49 62 58 67Q54 72 42 69','#df684b');
+ if(mood==='lost')return path('M25 67Q39 43 68 61Q57 59 47 64Q35 62 25 67','#481827',2.7,lip);
+ if(mood==='talk'||mood==='joy'){
+  const joy=mood==='joy';
+  return path(joy?'M14 50Q45 65 76 45C68 86 29 90 14 50Z':'M19 51Q46 64 72 47C64 77 32 86 19 51Z','#481827',2.4,lip)+
+   path(joy?'M31 70Q43 60 61 71Q46 84 31 70':'M34 68Q46 61 57 68Q46 77 34 68','#e7755a')+
+   path(joy?'M19 54Q46 66 72 49Q69 57 63 60Q42 68 25 61Z':'M24 55Q47 65 68 51Q65 57 61 59Q46 66 30 61Z',paper)
+ }
+ const curve=mood==='think'?'M30 62Q42 54 61 60':mood==='awe'?'M32 55Q47 69 64 50':
+  mood==='write'?'M26 54Q47 66 63 50':'M20 51Q42 72 68 48';
+ return line(curve,lip,w?4.5:3.7)+(w?line('M37 65Q45 67 50 64','#f18c60',2.6):'')
+}
 function face(mood,w,son){
- const skin=url(w?'skin2':'skin'),talk=['talk','lost','pray','joy','whisper'].includes(mood);
+ const skin=url(w?'skin2':'skin');
  const nose=path('M49-20Q58-18 63 1L78 24Q78 35 51 35L43 31Z','#b74027a8')+
   path('M54-22Q59 4 73 20Q80 30 53 28Q43 20 54-22',skin)+line('M50 31q-7-4-11 0','#8e3023',3);
- const mouth=mood==='whisper'?'M42 55Q62 49 61 60Q58 72 42 65Z':mood==='lost'?'M27 65Q43 45 64 60Q54 69 27 65':
-  mood==='pray'?'M37 54Q53 46 61 59Q60 79 41 71Q35 66 37 54':
-  talk?'M20 52Q46 64 72 47Q61 80 36 71Q27 69 20 52':
-  mood==='think'?'M27 62Q43 53 64 59':'M22 52Q43 68 68 48';
  return path('M-99-44Q-79-118 21-111Q90-120 106-48Q115-19 109 12C123 80 81 119 25 121Q-49 114-70 44Q-104 46-99-44',skin)+
  path('M-91-26Q-47-42-37-75Q31-43 95-83Q27-87-57-95Z','#95262b50')+
  oval(-6,32,48,34,url('blush'))+oval(96,24,23,24,url('blush'))+
- eyes(mood,w)+repeat(5,i=>dot(-21+9*i,22+Math.sin(i*2)*4,1.8,'#99312699'))+
+ eyes(mood,w)+(mood==='joy'?line('M-28 13l-7 6M-30 4l-10 3M98 5l7 4','#973523',2.7):'')+repeat(5,i=>dot(-21+9*i,22+Math.sin(i*2)*4,1.8,'#99312699'))+
  (w||son===1?'':son===2?path('M-65-39L-44-42C-54 43-29 86 37 94Q88 92 110 39Q109 134 23 128Q-57 117-65-39',hair)+
  path('M4 48Q28 25 52 41Q69 29 97 48Q74 55 54 45Q26 57 4 48',hair):path('M-69-43Q-44-53-47-5C-47 15-26 57 4 42Q31 27 52 40Q88 33 98 49Q107 41 110 15C122 55 109 82 117 91Q109 93 101 86C107 119 77 156 38 165Q50 154 40 145C13 176-38 157-54 127Q-43 138-21 131C-67 128-85 95-88 73L-71 79Q-96 41-69-43',url('beard'))+
  path('M-50 31Q-38 77 8 62Q-21 90-50 31M-55 85Q-23 119 5 99Q-20 130-55 85M71 135Q94 114 86 88Q103 113 71 135','#ae483045')+
  line('M-28 84Q-5 106 21 91M-27 120Q-1 139 24 123M76 82Q71 105 45 112M51 129Q44 144 28 146','#e47c464f',3)+
  path('M-13 57Q10 54 22 39Q42 26 52 41Q65 30 79 43Q89 54 99 49Q94 64 75 58Q66 53 54 48Q5 76-13 57','#43212a'))+
- nose+at(w?-7:0,w?5:2,path(mouth,talk?'#451c27':'none',talk?2:4,w||son===1||son===2?'#762331':'#f3a065')+
- (mood==='talk'||mood==='joy'?path('M25 55Q47 64 69 50Q58 67 32 62',paper):''),w?.92:1)+
+ nose+at(w?-7:0,w?5:2,expression(mood,w,!w&&son!==1&&son!==2),w?.92:1)+
  path('M-62 13C-85-30-123-5-103 31Q-87 55-61 44',skin)+line('M-91 17Q-88 1-77 19L-83 28','#9d392a',4)+
- (w?dot(-76,43,8,gold)+oval(-76,63,8,15,url('trim')):'')
+ (w?dot(-76,43,8,url('trim'))+path('M-76 48Q-95 73-76 78Q-57 73-76 48',url('trim'))+line('M-80 64L-78 59',paper,2.6):'')
 }
 function curls(w,son){
  const locks=path('M-73 7Q-84-16-107-3C-151-23-157-66-131-96Q-123-157-71-149C-44-185 3-162 15-149Q66-173 95-129Q129-123 126-88C146-41 78-26 44-54Q65-49 74-62Q23-52-9-80Q-27-45-59-41Q-53-15-73 7',url('curls'))+
@@ -292,7 +335,9 @@ function curls(w,son){
  if(w)return path('M-76 17Q-125-29-108-90Q-70-176 38-136C105-134 145-74 111-45Q80-82 75-102C46-65-17-55-54-20L-72 14',url('curls'))+
  line('M-87-24Q-46-71 7-83Q41-93 56-119M-64-94Q-12-125 34-120M-55-53Q-9-68 28-86','#d4613466',3)+
  path('M-122-32Q-144-105-64-149Q-31-168 13-146Q-70-147-122-32',url('trim'))+
- at(-113,-83,repeat(7,i=>at(0,0,oval(0,-21,14,22,url('petal')),1,51.43*i))+dot(0,0,13,gold));
+ at(-113,-83,repeat(7,i=>at(0,0,oval(0,-21,14,22,url('petal'))+
+  path('M-9-29Q-6-46 6-38Q-3-39-9-29M0-10Q-5-18 1-30Q0-19 4-11','#ffc35883'),1,360*i/7))+
+  dot(0,0,13,url('trim'))+repeat(7,i=>at(0,0,dot(0,-10,1.6,'#ffef9d'),1,360*i/7)));
  if(son===1)return path('M-72 5L-107-24Q-165-117-72-127Q1-165 69-108Q115-109 114-62Q65-84-5-49Q-50-57-72 5',url('curls'))+
   repeat(9,i=>at(-108+i*24,-76-42*Math.sin(i*.43),dot(0,0,39,url('curls'))+line('M-24 3Q-29-29-1-27','#ce643d',3),.89+Math.cos(i*7)*.16,i*12));
  if(son===2)return locks+path('M-96-13Q-135-75-60-129Q25-196 91-128Q14-148-23-96Q-37-55-96-13',url('curls'))+line('M-83-48Q-36-144 47-139','#e68e46',6);
@@ -305,42 +350,55 @@ function portrait(mood='listen',woman=false,son=0){
   line('M-199-85Q-205-151-135-169M-185-82Q-197-121-155-151','#b94d32',3):'')+
  (son===1||son===2?'':path('M-107-89C-194-47-105 26-184 52Q-164 63-146 51C-179 103-117 160-65 121Q-51 156-12 136L55 64Q153 17 101-109',url('curls'))+
  line('M-136 31Q-130 60-158 77M-116 29Q-110 72-139 91M-104 65Q-107 93-123 99','#bf5b3666',3))+face(mood,w,son)+curls(w,son)+
- (son===3?line('M-30-12Q6-24 28-13Q36 24 4 24Q-30 25-30-12M28-10Q49-20 62-11Q98-26 107-16Q115 15 88 17Q62 20 62-11M-30-11L-67-5',gold,5):'');
+ (son===3?line('M-30-12Q6-24 28-13Q36 24 4 24Q-30 25-30-12M28-10Q49-20 62-11Q98-26 107-16Q115 15 88 17Q62 20 62-11M-30-11L-67-5',gold,5)+line('M-20 0l10-10M-17 7l14-15M72 0l10-10','#fffadb9c',3):'');
  return (w?path('M-100-58Q-169-55-181 100Q-182 169-241 214Q-132 286 34 199L90-31',hair):'')+
  path('M-305 982L-215 232Q-209 146-59 116Q89 119 145 174Q189 203 251 982Z',coat)+
  path('M-228 539C-234 285-203 178-99 167Q-141 195-120 276Q-101 345-135 445L-71 323Q-82 407-95 562Z','#4d142936')+
  path('M-245 982L-180 533Q-152 309-66 115L-21 105L138 161Q89 232 64 552L33 982Z',url('trim'))+
  path('M-214 982L-155 555Q-130 288-61 108L-14 117L125 160Q72 243 47 552L15 982Z',w?'#ffe8ac':'#fff0c8')+
- path('M-81 104Q-67 207 54 258Q118 181 85 134L34 117L29 57Z',skin)+
+ path('M-52 44Q-41 104-79 132Q-57 218 54 258Q118 181 85 134L34 117L29 57Z',skin)+
  path('M-57 139Q-15 221 60 231Q67 164 41 107Z','#8a2e294d')+
- path('M-37 118Q-7 231 184 239L225 551L275 982H-25L-108 143Z',coat)+
+ path('M-37 118Q-7 222 146 236Q176 237 180 268L225 551L275 982H-25L-108 143Q-85 124-37 118',coat)+
  line('M-96 144Q-69 255 177 307M-85 135Q-47 242 183 294',gold,4)+
- repeat(11,i=>at(-69+22*i,201+97*(1-Math.pow(1-i/12,2)),path('M0-8L6 0L0 8L-6 0Z',gold),1,28-i*2))+
+ repeat(11,i=>at(-69+22*i,201+97*(1-Math.pow(1-i/12,2)),path('M0-8L6 0L0 8L-6 0Z',url('trim'))+dot(0,0,2,paper),1,28-i*2))+
  path('M-173 189Q-241 260-273 545L-320 982H-115L-107 559Q-149 402-105 293Q-82 190-173 189',coat)+
  path('M-164 227Q-208 321-196 412Q-191 310-164 227M-134 266Q-182 424-109 524Q-156 387-134 266','#68223444')+
- line('M-214 258Q-182 176-140 196','#ffe8987a',4)+at(0,0,head,1,angle)
+ line('M-214 258Q-182 176-140 196','#ffe8987a',4)+
+ path('M-99 189Q-62 274 154 326Q-56 294-99 189M-95 255Q-32 336 98 350Q-26 349-95 255','#361b4329')+at(0,0,head,1,angle)
 }
 // Visitors face right. Each can speak, listen, or turn back to the reader.
 function bird(talking=false,pose=''){
- const blue=url('blue'),dark='#113852';
- return line('M-12 66L-9 95L9 96M36 55L43 93L60 94M-9 95L-17 101M43 93L34 99','#662d22',5)+
- path('M-43 14Q-109 53-192 29Q-159 59-104 63L-160 72Q-118 92-49 67Z',dark)+
- path('M-183 34Q-140 55-75 43Q-122 64-183 34',blue)+
- path('M-120 55Q-77 23-59-48C-39-129 77-100 93-28C118 82-2 111-120 55',blue)+
- path('M-39 75Q5 73 21 8L90-36C122 26 71 102-39 75','#fff1cf')+
- path('M5 53Q-2 37 4-44L91-38Q103-5 91 20Q64 60 5 53',url('bib'))+
- at(26,-52,path('M-78 29Q-65-12-97-53L-66-39Q-99-79-113-82Q-74-82-48-65Q-71-86-69-99Q-51-75-15-72C39-79 72-39 65 8Q51 45-3 37Z',blue)+
- path('M-25 68Q-28 25 16 18Q64 11 65-9Q77 41 32 72Z',url('bib'))+
- path('M-44 14Q0-12 17-9L62 6Q11 6-5 22Q-21 33-44 14',dark)+
- path('M-36-19Q-13-65 44-49Q-1-50-36-19','#77dfce')+
- (talking?path('M62-13L123-36L66 4L111 19L60 12Z','#6e3025')+path('M58-14L122-36L62-4M64 6L111 19L63 14',gold):
- path('M62-10L117-3L62 10Z','#db6926')+path('M62-10L117-3L61 1Z',gold))+
- (pose==='sleep'?line('M5-13Q20 6 35-14',hair,5):
- dot(18,-14,20,'#ffc96a')+dot(18,-14,17,'#142036')+dot(23,-21,5,paper)+dot(13,-9,2,'#62aeb3'))+
- repeat(4,i=>at(-6-i*10,29+i%2*6,oval(0,0,3,7,'#ffe2ac'),1,48)),1,pose==='sleep'?25:talking?-8:pose==='tilt'?10:0)+
- path('M-119 53Q-91 32-63-9Q-41-45-3-16Q24 35-69 58Q-81 60-119 53',dark)+
- path('M-103 40Q-75 19-61-13Q-33-49-8-12Q-4 21-103 40',blue)+
- repeat(4,i=>at(-27-i*14,4+i*8,path('M-25 7Q-5 5 4-8Q2 7-25 7','#79d6bd'),1,-10))
+ const blue=url('blue'),dark='#113852',sleep=pose==='sleep',tilt=pose==='tilt';
+ const beak=talking?
+  path('M59-11L123-36L68 4L111 19L60 12Z','#632732')+
+  path('M62 1Q74 1 83 9L63 8','#fb8965')+
+  path('M58-14Q81-26 123-36L62-4M64 6L111 19Q80 20 61 13',url('trim')):
+  path('M60-9L117-3Q85 9 61 10Z','#cd5122')+path('M59-10Q82-11 117-3L60 1Z',url('trim'));
+ const eye=sleep?line('M2-14Q17 6 36-12','#092b3b',6)+line('M3-12Q18 7 35-10','#f6cc75',2.7):
+  dot(18,-14,21,url('trim'))+dot(18,-14,18,'#112134')+
+  path('M4-12Q18 6 32-14Q31 0 18 1Q6 0 4-12','#275975')+
+  dot(tilt?20:22,-16,12,'#0c182c')+dot(24,-21,5.5,'#ffffeb')+dot(12,-8,2.6,'#98e9d9');
+ const wing=path('M-125 54C-94 37-80 0-59-19Q-24-53-2-16C17 32-33 69-125 54',dark)+
+  path('M-113 49C-74 20-73-28-39-31Q-15-36-8-13Q-5 20-113 49',blue)+
+  path('M-105 47Q-65 39-44 20Q-48 39-105 47M-83 50Q-46 45-25 29Q-40 48-83 50M-56 52Q-23 44-11 30Q-24 49-56 52','#327f99')+
+  repeat(4,i=>at(-22-i*15,1+i*9,path('M-22 8Q-4 3 2-10Q4 3-22 8','#78ddc4'),1,-7))+
+  line('M-59-9Q-52-20-40-20M-39-10Q-35-14-30-13','#7eddcc',3);
+ return line('M-12 66L-9 95M36 55L43 93M-17 99Q-9 89 6 98M-5 95Q9 92 13 98M34 98Q41 89 55 96M46 93Q57 90 62 96','#662d22',5)+
+  path('M-43 14Q-109 53-192 29Q-159 59-104 63L-160 72Q-118 92-49 67Z',dark)+
+  path('M-183 34Q-140 55-75 43Q-122 64-183 34M-148 73Q-89 64-68 57Q-101 82-148 73',blue)+
+  path('M-120 55Q-77 23-59-48C-39-129 77-100 93-28C118 82-2 111-120 55',blue)+
+  path('M-39 75Q5 73 21 8L90-36C122 26 71 102-39 75','#fff1cf')+
+  path('M-2 53Q-6 30 4-44L91-38C112 21 63 71-2 53',url('bib'))+
+  path('M42 45Q62 42 74 22Q70 41 42 45M26 41Q47 35 54 22Q51 38 26 41','#ffbc5977')+
+  at(26,-52,path('M-78 29Q-65-12-97-53L-66-39Q-99-79-113-82Q-74-82-48-65Q-71-86-69-99Q-51-75-15-72C39-79 72-39 65 8Q51 45-3 37Z',blue)+
+   path('M-25 68Q-28 25 16 18Q64 11 65-9Q77 52 32 68Q-3 81-25 68',url('bib'))+
+   path('M-44 14Q0-12 17-9L62 6Q11 6-5 22Q-21 33-44 14',dark)+
+   path('M-38-20Q-9-62 44-47Q-2-50-38-20M-92-75Q-56-70-37-52Q-65-63-92-75M-22-65Q19-72 41-55Q16-64-22-65','#77dfce')+
+   beak+eye+(pose==='lost'?line('M-8-34Q8-32 31-48',hair,6):
+   talking?line('M-9-37Q10-53 30-42',dark,4):'')+
+   (talking&&pose!=='sleep'?line('M125-53l14-17M139-30l21-8M140-6l19 4','#96391e',5):'')+repeat(4,i=>at(-1-i*10,27+i%2*6,oval(0,0,3,7,'#ffe2ac'),1,48))+
+   path('M12 28Q38 21 53 13Q41 26 12 28','#ffdf86'),1,sleep?25:pose==='lost'?16:talking?-8:tilt?10:0)+
+  at(0,0,wing,1,sleep?11:pose==='lost'?-11:talking?14:0)
 }
 function perch(){
  return path('M-670 47Q-379-39-187-13Q-34 3 165-4Q84 33-54 37Q-133 54-225 142L-180 51Q-320 32-670 231',url('trunk'))+
@@ -380,12 +438,15 @@ function say(x,y,lines,tipX,tipY,color=sea,size=56,w=490,whisper=false){
  return at(x,y,at(0,7,path(outline,'#612a2624'))+g(path(outline,'#fffbed',4.5,color),whisper?'class="whisper"':'')+
   lines.map((s,i)=>text(0,size*(.32+1.14*(i-(lines.length-1)/2)),s,size,color)).join(''))
 }
-function loopArrow(back,active){
- const a=tall?161:286,h=tall?88:105,bow=tall?102:89,c=back?red:blue;
- const d='M-'+a+' -'+h+'Q0 -'+(h+2*bow)+' '+a+' -'+h;
- const arc='<path d="'+d+'" pathLength="1" fill="none" stroke="'+c+'" stroke-width="8" stroke-linecap="round"'+(active?' class="trace"':'')+'/>';
- const tip=at(a,-h,path('M4 0L-36-19L-26 0L-36 19Z',c),1,Math.atan2(2*bow,a)*180/Math.PI);
- return at(0,0,arc+(active?g(tip,'class="tip"'):tip),1,back?180:0)
+function passage(r,input){
+ function comet(out){
+  const c=out?amber:blue,edge=out?'#ffb12f':'#65bdff';
+  return repeat(5,i=>at(0,0,dot(0,-r,6+i*4,paper)+dot(0,-r,4+i*4,edge),1,-33+i*5))+
+   at(0,-r,dot(0,0,40,paper)+dot(0,0,35,c)+dot(0,0,30,edge)+dot(0,0,26,c)+
+    line(out?'M-13-10L-3 0L-13 10M1-10L11 0L1 10':'M-6-12L8 0L-6 12',paper,6))
+ }
+ return g(at(0,0,g(comet(!input),'class="traveller"'),1,input?180:0),'class="moving"')+
+  g(at(0,0,comet(!input),1,input?-90:90),'class="still"')
 }
 function nest(){
  const rand=random(501);
@@ -396,6 +457,68 @@ function nest(){
  twigs+line('M-112 54Q-43 115 110 48M-151 4Q-32 105 171-22M-138-37Q-69 13 170 31','#ffce6b',4)
 }
 // Each entry is one click. The same description goes to the slider and screen readers.
+// A message can move either way. The cast keep their places.
+const amber='#a34400';
+function relay(from,to,words,caption,prop){
+ const y=Y+(tall?511:349),gap=tall?252:441,r=tall?91:137;
+ const sgn=to>from?1:-1,color=sgn>0?blue:amber,source=(from-1)*gap,dx=gap-2*r-36;
+ let s=repeat(3,i=>{
+  const speaker=i===from,other=i!==from&&i!==to;
+  const mood=speaker?'talk':i===2&&prop==='name'?'think':other?'write':'listen';
+  const image=[at(7,15,bird(speaker,speaker?'':'tilt'),r/175),
+   at(0,-9,holding(mood),r/222,0,(speaker?to:from)===0?-1:1),
+   at(0,-6,portrait(mood),r/217,0,-1)][i];
+  const x=(i-1)*gap;
+  return at(x,0,(speaker?dot(0,0,r+17,gold):'')+
+   roundel(image,0,0,r,['#daf1da','#ffdfc8','#d8eaff'][i],[sea,red,blue][i])+
+   text(0,r+(tall?62:53),['Pip','Helper','Man'][i],tall?42:49,[sea,red,blue][i]))
+ });
+ const arrow='<path d="M0 0h'+dx+'" stroke="'+color+'" fill="none" stroke-width="7" pathLength="1" class="trace"/>';
+ s+=at(source+sgn*(r+18),0,arrow+at(dx,0,g(line('M-16-15L0 0L-16 15',color,7),'class="tip"')),1,0,sgn);
+ const bx=tall?(from-1)*76:source*.86,by=tall?-289:-242;
+ s+=appear(say(bx,by,words.split('|'),source,-r-24,color,tall?47:words.includes('|')?43:54,tall?567:632));
+ if(prop==='name'||prop==='both')s+=at(0,prop==='both'?(tall?252:243):tall?283:274,rect(-260,-36,520,72,'#ffd984',20)+italic(0,15,'“My name is Pip.”',44,ink));
+ if(prop==='note')s+=at(r*.67,r*.66,volume(),r/393,11);
+ if(prop==='rain')s+=at(r*.82,r*.60,cloud(),r/190);
+ if(prop==='file')s+=at(r*.7,r*.66,volume(true),r/391,11);
+ if(caption)s+=text(0,prop==='both'?(tall?378:338):tall?338:297,caption,Math.min(tall?49:55,(tall?1210:1950)/caption.length));
+ return at(C,y,s)
+}
+const send=(from,to,words,caption='',prop='')=>{
+ const roles=['Pip','The helper','The man'];
+ return turn(roles[from]+' says to '+roles[to].toLowerCase().replace('pip','Pip')+', “'+words.replaceAll('|',' ')+'” '+caption+(prop==='name'||prop==='both'?' Earlier Pip said, “My name is Pip.”':''),()=>relay(from,to,words,caption,prop))
+};
+function books(green){
+ const y=Y+(tall?535:362);
+ return heading(green?'Pip has a book of his own.':'She keeps their messages.')+
+  repeat(green?2:1,i=>{
+   const x=tall?C+(i?170:-170):C+(i?304:-304);
+   return at(x,y,(i?appear: v=>v)(at(0,0,volume(!!i),tall?1.12:1.3,i?9:-9)+
+    text(0,tall?267:277,i?'Weather':'Messages',tall?47:55,i?sea:red)))
+  })
+}
+// The green cover becomes a document on screen. Its contents stay in place.
+function documentView(n){
+ const y=Y+(tall?516:366),x=C;
+ const titles=['Here’s Pip’s book.','Save his words on a computer.','The saved document is a file.','Find yesterday’s weather.','A tool can read the file.','Add today’s weather.','A tool can edit the file.','Check the saved file.'];
+ const frame=rect(-365,-221,730,449,ink,20)+rect(-346,-202,692,402,'#b6dacc',8)+
+  path('M-395 225H395Q387 258 355 258H-355Q-390 258-395 225','#377372')+
+  rect(-63,225,126,13,ink,4)+dot(0,214,5,gold);
+ const doc=rect(-290,-177,580,355,n?paper:url('leaf'),14)+
+  (n?'':rect(-273,-165,546,331,paper,9))+rect(-274,-164,548,75,ink,9)+
+  cap(0,-116,'Pip’s weather',30,paper)+
+  repeat(3,i=>line('M-236 '+(5+i*77)+'h472','#ddbd89',2))+
+  (n===3||n===4?appear(rect(-243,-64,484,64,'#ffda78',8)):'')+
+  at(-200,-31,sunBadge(),.55)+text(30,-15,'Yesterday, sun.',46,ink)+
+  (n>=5?(n===5?write:v=>v)(at(-200,50,cloud(),.34)+text(30,63,'Today, rain.',46,sea)):'')+
+  (n===7?at(212,45,g(dot(0,0,27,ink)+line('M-12 0l9 9 17-21',gold,6),'class="stamp"')):'');
+ let cursor='';
+ if(n===3||n===4)cursor=at(248,-30,line('M31 30l43 43',ink,19)+dot(0,0,46,ink)+dot(0,0,38,'#83cddd')+dot(0,0,33,'#fffaca')+line('M-21-9q8-19 28-13',sea,4),.7);
+ if(n===5||n===6)cursor=at(186,54,g(at(0,0,quill(),.67,-7),n===5?'class="pen" style="--reach:-262px"':''));
+ const term=['','','File','','Reading tool','','Editing tool','Both lines are there.'][n];
+ return heading(titles[n],81,57)+at(x,y,(n?frame:'')+doc+cursor,tall?.89:1.02)+
+  (term?appear(italic(C,Y+(tall?897:697),term,tall?61:54,red)):'')
+}
 const turn=(title,frame,mode='paper')=>['turn',title,frame,mode];
 const talk=(pair,who,words,label='',prop='')=>{
  const speaker={pip:'Pip',her:'The helper',him:'The man'}[who];
@@ -404,11 +527,11 @@ const talk=(pair,who,words,label='',prop='')=>{
   ()=>conversation(pair,who,words,label,prop),pair==='room'?'paper':pair==='pip'?(prop?'storm':'sky'):'rose')
 };
 const note=(n,caption,writing=false)=>[writing?'write':'note',caption+' '+entries.slice(0,n).join(' '),()=>notes(n,caption,writing)];
-const entries=['My name is Pip.','What’s my name?','Your name is Pip.'];
-const question=[entries[1]],answer=[entries[2]],weather=['Is it raining','outside?'],check=['Please look','outside.'];
+const entries=['My name is Pip.','What’s my name?','You’re Pip!'];
+const check=['Please look','outside.'];
 const role=(kind,plain,name='')=>turn(({pip:'Pip',her:'The woman in red',him:'The man in blue',note:'Her red notebook'})[kind]+'. '+plain+' '+name,()=>cameo(kind,plain,name));
 const view=(n,title)=>turn(title,()=>windowScene(n,title));
-const desk=(n,title,term='')=>turn(title+' '+term+(n?' Yesterday, sun.':'')+(n>=2?' Today, rain.':''),()=>weatherBook(n,title,term));
+const desk=(n,title)=>turn(title+(n?' Yesterday, sun.':'')+(n>=2?' Today, rain.':''),()=>weatherBook(n,title));
 const acts=[
  ['The notebook',[
   turn('What the helper really does. Pip sleeps beside the woman in red.',()=>cover(false),'dawn'),
@@ -419,52 +542,56 @@ const acts=[
   turn('She does more than remember. She turns toward the man in blue.',()=>together(),'dawn')
  ]],
  ['Pip asks',[
-  talk('pip','pip',question),
-  note(2,'She writes down his question.',true),
+  send(0,1,'What’s my name?'),
+  note(2,'She adds the question.',true),
   note(2,'She finds his earlier words.'),
-  talk('man','her',['He asked,','“What’s my name?”'],'','question'),
-  talk('man','her',['Earlier he said,','“My name is Pip.”'],'','both'),
-  talk('man','him',answer,'','both'),
-  note(3,'She writes down the answer.',true),
-  talk('pip','her',answer)
+  send(1,2,'Pip asks,|“What’s my name?”','She passes along the question.','note'),
+  send(1,2,'Earlier he said…','','name'),
+  send(2,1,'You’re Pip!','He replies to the helper.'),
+  note(3,'She saves his reply.',true),
+  send(1,0,'You’re Pip!','She takes it back to Pip.')
  ]],
  ['Who’s who',[
-  talk('pip','pip',question,'Pip asks for help.'),
+  send(0,1,'What’s my name?','Pip asks for help.'),
   role('pip','Pip asks for help.','User'),
-  note(2,'She keeps their words here.'),
+  role('pip','When you ask, you’re the','User'),
+  note(3,'The helper saves their words.'),
   role('note','The notebook holds their words.','Memory'),
-  talk('man','her',['Here’s his question.'],'She brings his earlier words too.','both'),
-  role('her','She carries messages both ways.'),
-  role('her','A program does her job.'),
-  role('her','The program around the LLM','Agent harness'),
-  talk('man','him',answer,'He writes the reply.'),
+  send(1,2,'What’s my name?','She passes the question on.'),
+  send(2,1,'You’re Pip!','He writes the reply.'),
   role('him','He writes the reply.','LLM'),
   role('him','Large language model','LLM'),
-  note(3,'She saves his reply.',true),
-  talk('pip','her',answer,'She gives Pip the answer.')
+  send(1,0,'You’re Pip!','She carries the answer back.'),
+  role('her','She carries messages both ways.'),
+  role('her','A program does her job.'),
+  role('her','It works around the LLM.','Agent harness')
  ]],
  ['In and out',[
-  talk('pip','pip',question,'You ask a question.'),
-  talk('pip','pip',question,'Your question goes in.'),
-  talk('pip','pip',question,'Your question is input.'),
-  talk('pip','her',answer,'You get an answer.'),
-  talk('pip','her',answer,'The answer comes out.'),
-  talk('pip','her',answer,'The answer is output.')
+  send(0,1,'What’s my name?','Your question goes in.'),
+  send(1,2,'What’s my name?','She adds the earlier words.','both'),
+  send(1,2,'What’s my name?','Together they’re input.','both'),
+  send(2,1,'You’re Pip!','His reply comes out.'),
+  send(2,1,'You’re Pip!','The reply is output.'),
+  send(1,0,'You’re Pip!','It reaches you.')
  ]],
  ['The window',[
-  talk('pip','pip',weather),
-  talk('room','her',weather),
+  send(0,1,'Is it raining?'),
+  send(1,2,'Is it raining?'),
   talk('room','him',['I can’t see','outside.']),
+  note(3,'No weather in her notes.'),
   talk('room','him',check),
-  view(0,'She walks to the window.'),
-  view(1,'She looks outside.'),
+  view(0,'The curtains are closed.'),
+  view(1,'She opens the curtains.'),
   view(2,'Rain!'),
-  talk('room','her',['I see rain.']),
-  talk('room','him',['Tell Pip it’s','raining.']),
+  send(1,2,'I see rain.','She brings back a new fact.','rain'),
+  send(2,1,'Yes, it’s raining!'),
   talk('pip','her',['Yes, Pip.','It’s raining!'],'','rain')
  ]],
  ['A book',[
+  turn('Her red notebook holds messages.',()=>books(false)),
+  turn('Pip’s green book holds the weather.',()=>books(true)),
   talk('pip','pip',['What did I write','about yesterday?'],'','book'),
+  send(1,2,'Pip wants yesterday’s|weather.','','file'),
   talk('room','him',['Please open','Pip’s book.']),
   desk(0,'She takes Pip’s book.'),
   desk(1,'She opens it and reads.'),
@@ -481,12 +608,11 @@ const acts=[
  ]],
  ['Tools',[
   view(2,'She can check the weather.'),
+  turn('A program can look up the weather.',()=>toolView('A program can look up the weather.')),
+  turn('A program the helper can use is called a tool.',()=>toolView('She can use that program as a tool.')),
   turn('A weather tool can check for rain.',()=>toolView()),
-  desk(1,'She reads a book.'),
-  desk(1,'His book can be a file on a computer.'),
-  desk(1,'She reads a file.','Reading tool'),
-  desk(2,'She changes the book.'),
-  desk(3,'She edits the file.','Editing tool'),
+  desk(1,'Think back to yesterday’s page.'),
+  ...['Here’s Pip’s book.','Save his words on a computer.','The saved document is a file.','Find yesterday’s weather.','A reading tool reads the file.','Add today’s weather.','An editing tool changes the file.','Check the saved file. Both lines are there.'].map((title,n)=>turn(title+' Yesterday, sun.'+(n>=5?' Today, rain.':''),()=>documentView(n))),
   turn('The helper uses tools to do these jobs. Check the weather, read a file, edit a file.',()=>kit()),
   talk('room','him',check),
   talk('room','him',check,'He asks her to use a tool.'),
@@ -495,25 +621,30 @@ const acts=[
   talk('room','her',['I see rain.'],'She brings back the result.')
  ]],
  ['Back and forth',[
-  talk('pip','pip',['Please put today’s','weather in my book.'],'Let’s watch again.','book'),
-  talk('room','her',['Pip wants today’s','weather in his book.']),
+  send(0,1,'Put today’s weather|in my file.','Let’s watch the whole job.','file'),
+  send(1,2,'Put today’s weather|in my file.','','file'),
   ...[
-   'He asks her to check the weather.',
+   'He asks her to check for rain.',
    'She looks out the window.',
-   'She tells him she sees rain.',
-   'Is the job done? No. The book still needs a new line.',
-   'He asks her to write “Today, rain.”',
-   'She adds the line to Pip’s book.',
-   'She tells him the line is in the book.',
-   'He decides the job is done.'
-  ].map((title,n)=>turn(title,()=>exchange(n))),
-  talk('room','him',['Tell Pip it’s done.']),
-  talk('pip','her',['It’s in your book!'],'','book'),
-  turn('He asks. She acts. She reports back. He decides what comes next.',()=>exchange(8)),
-  turn('The back and forth is a loop. He asks. She acts. She reports back. He decides what comes next.',()=>exchange(9))
+   'She tells him it is raining.',
+   'They know the weather. Is it in the file yet?',
+   'He asks her to add today’s rain to the file.',
+   'She adds a line to the file.',
+   'She reports that she added the line.',
+   'He checks whether the change was saved.',
+   'He asks her to read it back.',
+   'She opens the saved file.',
+   'She reads, “Today, rain.”',
+   'The saved line matches the weather. He can stop.'
+  ].map((title,n)=>turn('Pip wants today’s weather in his file. '+title,()=>exchange(n))),
+  send(2,1,'It’s in the file.'),
+  send(1,0,'It’s in your file!','','file'),
+  turn('The helper acts and reports. The model chooses a step.',()=>exchange(12)),
+  turn('The back and forth is a loop. He asks. She acts. She reports back. He decides what comes next.',()=>exchange(13))
  ]],
  ['Together',[
   ...['He decides what comes next.','She carries out his requests.','She saves their words.','She uses tools to do the work.','They repeat until the job is done.','Together they form an agentic system.'].map((title,n)=>turn(['LLM. ','Agent harness. ','Memory. ','Tools. ','Loop. ',''][n]+title,()=>recap(n,title),n===5?'deep':'paper')),
+  role('note','Can he see every page at once?'),
   turn('Pip sleeps under a leaf, safe from the rain. Good night, Pip.',()=>goodnight(),'night')
  ]]
 ];
@@ -570,15 +701,7 @@ function conversation(pair,who,words,label,prop){
  const by=Y+(tall?316:label?175:left&&pip?188:138),bx=tall?(left?306:454):(left?391:1049);
  let s=pair==='room'?shelves():'';
  if(pip)s+=at(x,y+56,branch(left),tall?.85:1.15)+at(rx,y,holding(woman?'talk':'listen'),z,0,-1);
- else s+=at(x,y,holding(woman?'talk':'listen'),z)+at(rx,y,portrait(left?'listen':'talk'),z,0,-1);
- if(prop==='question'||prop==='both'){
-  const both=prop==='both';
-  const grip=path('M-285 113Q-262 78-246 86L-212 95Q-201 103-216 113L-230 114Q-207 125-226 138Q-221 150-239 161L-276 166Z',url('skin2'))+
-   line('M-230 114l-22-4M-226 138l-25-6','#8d362d',3);
-  s+=at(C,Y+(tall?827:494),path('M-354 274Q-310 246-279 102L-229 138Q-228 230-263 287Z',url('dress'))+
-    line('M-299 166l65 26M-306 180l69 28',gold,5)+sheet(506,160)+grip+
-    (both?appear(italic(0,62,entries[0],43,red)):'')+text(0,both?127:94,entries[1],44,sea),tall?.94:1,-1)
- }
+ else s+=at(x,y,holding(woman?'talk':'listen'),z)+at(rx,y,portrait(left?'listen':words[0].includes('can’t')?'lost':'talk'),z,0,-1);
  if(prop==='book')s+=at(tall?179:619,y+(tall?274:113),volume(true),tall?.64:.75,-11);
  if(prop==='rain')s+=roundel(at(0,5,cloud(),tall?.59:.8),C,y-51,tall?74:101);
  if(label)s+=heading(label,72,54);
@@ -630,7 +753,7 @@ function cloud(){
   repeat(5,i=>at(-56+28*i,21+i%2*28,path('M0-12Q15 13 0 15Q-16 14 0-12',sea),1,18))
 }
 // A high arched window looks out over the lake. The curtain opens on the next click.
-function arch(open=true){
+function arch(open=true,part=false){
  const frame='M-210 245V-44A210 210 0 0 1 210-44V245Z',id='arch'+clipNumber++;
  const rand=random(774);
  let view=rect(-220,-263,440,525,'#82b7be')+
@@ -638,12 +761,13 @@ function arch(open=true){
   path('M-226 133Q-169-1-44 61Q80-70 221 76V256H-225Z','#387375')+
   rect(-220,165,440,93,'#46828a')+repeat(16,i=>oval(rand()*430-218,172+rand()*70,rand()*36,2,'#a2dacc'))+
   repeat(7,i=>at(-203+i*75,164,path('M-32 0Q-14-124 0-137Q31-85 29 0',ink),.46+rand()*.68))+
-  repeat(106,i=>at(rand()*471-215,rand()*546-269,line('M0 0l-10 28','#dcffffcc',3),.57+rand()*.87))+
+  g(repeat(138,i=>at(rand()*502-246,rand()*650-327,line('M0 0l-10 28','#dcffffcc',3),.57+rand()*.87)),'class="rainfall"')+
   repeat(14,i=>at(rand()*371-189,rand()*360-169,path('M0-14Q17 10 0 14Q-13 11 0-14','#e7ffffc9'),.5+rand()*.53,15))+
   line('M0-256V245M-220-47H220M-218 112H220','#70332d',14)+line('M4-256V245M-220-42H220M-218 117H220','#dea257',3);
  if(!open)view+=rect(-223,-270,450,530,red)+repeat(8,i=>at(-222+i*56,-270,path('M0 0H55Q20 230 58 527H0Z',url('dress'))));
  else for(const d of [-1,1])view+=at(0,0,path('M-216-275H-70Q-72-83-184 60Q-134 146-117 247H-220Z',url('dress'))+
   line('M-86-229Q-122-61-196 59Q-162 130-142 242',gold,4)+line('M-213 52l39 9-36 15',gold,10),1,0,d);
+ if(part)for(const d of [1,-1])view+=at(0,0,g(rect(-225,-270,227,540,red)+repeat(4,i=>at(-224+i*56,-271,path('M0 0H56Q20 230 58 550H0Z',url('dress')))),'class="part moving"'),1,0,d);
  return path(frame,ink,40,'#77332b')+line(frame,gold,19)+
   '<clipPath id="'+id+'">'+path(frame,ink)+'</clipPath>'+g(view,'clip-path="'+url(id)+'"')+
   rect(-249,245,498,31,'#803329',7)+rect(-256,241,512,12,url('trim'),6)+
@@ -666,30 +790,22 @@ function windowScene(n,title){
  const y=Y+(tall?556:387),x=tall?515:993,z=tall?.9:1;
  const wx=tall?(n?215:139):(n?588:256),wy=y-(tall?96:140);
  return rect(L,y+242,W-2*L,H,'#c27645')+rect(L,y+218,W-2*L,28,'#8e422a')+
-  oval(wx,y+(tall?322:313),194,26,'#67273250')+at(x,y,arch(n>0),z)+
-  at(wx,wy,walker(n),tall?.44:.477)+
+  at(wx,y+(tall?322:313),g(oval(0,0,194,26,'#67273250'),n===1?'class="approach" style="--start:'+(tall?-76:-332)+'px"':''))+at(x,y,arch(n>0,n===1),z)+
+  at(wx,wy,n===1?g(walker(n),'class="approach" style="--start:'+(tall?-173:-696)+'px"'):walker(n),tall?.44:.477)+
   (n===2?appear(at(x+41,y-22,cloud(),.77)):'')+heading(title,78,58)
 }
-function weatherBook(n,title,term){
+function weatherBook(n,title){
  const y=Y+(tall?255:170),x=tall?C:833;
- const file=term||title.includes('computer');
  let page=pageFrame(true)+cap(0,82,'Pip’s weather',31,ink)+at(-186,171,sunBadge(),.62)+italic(28,187,'Yesterday, sun.',45);
  if(n>=2){
   const entry=italic(28,274,'Today, rain.',47,sea);
   page+=at(-186,257,cloud(),.39)+(n===2?write(entry)+sign(181,281):entry)
  }
- if(file){
-  const screen=rect(-332,-13,664,444,ink,22)+rect(-315,3,630,399,'#c4e1ce',9)+
-   path('M-359 433H359Q356 467 307 467H-307Q-352 467-359 433','#50797b')+
-   rect(-78,433,156,13,ink,5)+dot(0,417,5,gold);
-  page=screen+at(0,12,page,.87)+at(230,320,path('M0 0V70L17 52L30 80L47 73L33 45L59 44Z',ink,4,paper))
- }
  return heading(title,76,55)+at(tall?139:293,Y+(tall?899:384),holding('write'),tall?.79:1.04)+
-  (n?at(x,y,page,tall?.97:1,file?0:-2):at(x,y+213,volume(true),tall?1.59:1.53,-9))+
-  (term?appear(italic(tall?493:x,Y+(tall?906:691),term,tall?57:61,red)):'')
+  (n?at(x,y,page,tall?.97:1,-2):at(x,y+213,volume(true),tall?1.59:1.53,-9))
 }
-function toolView(){
- return heading('A weather tool can check for rain.')+at(C,Y+(tall?577:402),arch(),tall?1.13:.96)+
+function toolView(title='A weather tool can check for rain.'){
+ return heading(title)+at(C,Y+(tall?577:402),arch(),tall?1.13:.96)+
   appear(roundel(at(0,7,cloud(),1.12),C+(tall?147:225),Y+(tall?713:473),126))
 }
 
@@ -700,31 +816,38 @@ function kit(){
   return roundel(at(0,0,icon,r/125),x,y,r)+text(tall?486:x,tall?y+16:y+225,s,tall?46:45)
  }).join('')
 }
-// Keep the woman on the left as in the dialogue. The upper path points to her.
+// The same clockwise circuit as the greetings. This time, look inside each step.
 function exchange(n){
- const summary=n>=8,first=n<4,ask=n===0||n===4,act=n===1||n===5,reply=n===2||n===6;
- const r=tall?108:154,x=tall?129:250,y=Y+(tall?527:358);
- const top=['Please check for rain.','She looks outside.','I see rain.','Is the job done?','Please write it down.','She adds a line.','It’s in the book.','The job is done!'];
- let s=roundel(at(0,-20,holding(reply?'talk':act?'write':'listen'),r/222),x,y,r,'#ffe0ce',red)+
-  roundel(at(0,-9,portrait(ask?'talk':n===3?'think':n===7?'joy':'listen'),r/214,0,-1),W-x,y,r,'#deefff',blue)+
-  at(x+r*.55,y+r*.78,volume(),r/385,12);
- const arc=(back,active)=>at(C,y,loopArrow(back,active),tall?.88:1,0,-1);
- s+=arc(false,ask||n===8);
- if(n>=2)s+=arc(true,reply||n===9);
+ const summary=n>=12,ask=[0,4,8].includes(n),report=[2,6,10].includes(n);
+ const cy=Y+(tall?522:361),r=tall?286:253,z=r/256;
+ const scenes=[
+  ['He asks','Check for rain.'],['She looks','at the sky.'],['She reports','“It’s raining.”'],
+  ['Weather known','Is it in the file?'],['He asks','Add today’s rain.'],['She writes','a new line.'],
+  ['She reports','“Line added.”'],['One last check','Did it save?'],['He asks','Read it back.'],
+  ['She opens','the saved file.'],['She reads','“Today, rain.”'],['It matches','He can stop.']
+ ];
+ const ring=g(dot(0,0,r,'#fffdf58c'),'stroke="'+red+'" stroke-width="19"')+
+  repeat(4,i=>at(0,0,at(0,-r,path('M-27-30L37 0L-27 30L-13 0Z',red)+line('M-13-15L12 0L-13 15','#ffcb88',3)),1,90*i-45));
+ let s=ring+at(0,0,roundel(at(0,-4,portrait(ask?'talk':n===11?'joy':n===3||n===7?'think':'listen'),.29,0,-1),0,-164,60,'#deefff',blue)+
+  roundel(at(6,0,portrait(report?'talk':n===5||n===9?'write':n===1?'awe':'listen',true),.27),0,164,60,'#ffe0ce',red),z);
+ const side=(right,tag,phrase,c)=>at(tall?0:right?492:-492,tall?(right?422:-397):0,
+  cap(0,-32,tag,tall?32:28,c)+italic(0,43,phrase,Math.min(tall?56:54,(tall?1170:739)/phrase.length),c));
  if(summary){
-  return s+text(C,y-(tall?274:215),'He asks.',54,blue)+text(C,y+(tall?293:253),'She reports back.',52,red)+
-   italic(C,y+15,'She acts.',tall?44:56,red)+text(C,Y+(tall?952:689),'He decides what comes next.',tall?45:48,blue)+
-   (n===9?appear(italic(C,Y+(tall?108:72),'The loop',69,ink)):'')
+  s+=side(false,'The helper','Acts and reports.',red)+side(true,'The model','Chooses a step.',blue);
+  if(n===13)s+=appear(italic(0,16,'The loop',62,red));
+  return at(C,cy,s)
  }
- const image=first?(n===0?text(0,39,'?',118,blue):cloud()):n===7?dot(0,0,74,ink)+line('M-39 0l27 28 56-65',gold,13):
-  at(0,-70,sheet(176,137)+line('M-59 39H59',rust,6)+(n>=5?line('M-59 74H49',sea,7)+at(-4,112,quill(),.44):''));
- s+=at(C,y,image,tall?.75:1);
- if(ask||reply){
-  const tx=reply?x:W-x;
-  s+=appear(say(tall?C:reply?354:1086,Y+(tall?212:90),[top[n]],tx,y-r-12,reply?red:blue,tall?48:50,tall?621:622))
- }else s+=heading(top[n],89,58);
- const bottom=['He asks.','She checks.','She reports back.','No. The book still needs a new line.','He asks again.','She writes.','She reports back.','He can stop.'];
- return s+heading(bottom[n],tall?857:659,53)
+ const file=rect(-139,-83,278,166,ink,12)+rect(-129,-73,258,146,paper,8)+
+  at(-90,-32,sunBadge(),.43)+line('M-51-32H88',rust,9)+line('M-113 2H113','#dbbd96',2)+
+  (n>=5?(n===5?write:v=>v)(at(-91,39,cloud(),.23)+line('M-51 39H88',sea,9)):'')+
+  (n===5?at(65,44,quill(),.48,13):'');
+ const art=n===0?text(0,39,'?',120,blue):n===1?at(0,0,arch(),.34):n===2?at(0,18,cloud(),1.1):
+  n===3?file+at(0,52,text(0,0,'?',53,red)):file;
+ s+=at(0,0,art+(n===11?at(124,40,g(dot(0,0,44,ink)+line('M-21 0l15 15 28-34',gold,9),'class="stamp"')):''),z);
+ const [tag,phrase]=scenes[n];
+ s+=side(false,'Pip’s goal','Save the weather.',ink)+appear(side(true,tag,phrase,report?blue:ask?amber:red));
+ if(ask||report)s+=passage(r,report);
+ return at(C,cy,s)
 }
 function recap(n,title){
  const items=['LLM','Agent harness','Memory','Tools','Loop'],colors=[blue,red,rust,sea,ink],end=n===5;
